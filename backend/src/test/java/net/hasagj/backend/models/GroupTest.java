@@ -1,12 +1,11 @@
 package net.hasagj.backend.models;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class GroupTest {
     private Group group;
@@ -34,7 +33,8 @@ public class GroupTest {
     }
 
     @Test
-    @DisplayName("When a photo is added to a group that already has a photo, the old photo should be detached and the new photo should be associated with the group")
+    @DisplayName(
+            "When a photo is added to a group that already has a photo, the old photo should be detached and the new photo should be associated with the group")
     void shouldRefactorPhoto_whenGroupAlreadyHasPhoto() {
         Photo photo = new Photo();
         Photo initialPhoto = groupWithPhoto.getPhoto();
@@ -66,14 +66,16 @@ public class GroupTest {
     }
 
     @Test
-    @DisplayName("When a card is inserted into the middle of the list, the order should remain sequential and the card's relationship with the group should be set")
+    @DisplayName(
+            "When a card is inserted into the middle of the list, the order should remain sequential and the card's relationship with the group should be set")
     void shouldSaveOrderOfCards_whenAddingCardToMiddleOfList() {
         Card card = new Card();
         int position = 2;
 
         group.addCard(card, position);
 
-        assertThat(group.getCards()).hasSize(6)
+        assertThat(group.getCards())
+                .hasSize(6)
                 .extracting(Card::getOrderInGroup)
                 .containsExactly(0, 1, 2, 3, 4, 5);
         assertThat(card.getGroup()).isEqualTo(group);
@@ -82,13 +84,15 @@ public class GroupTest {
     }
 
     @Test
-    @DisplayName("When a card is removed from the list, the order should remain sequential and the card's relationship with the group should be cleared")
+    @DisplayName(
+            "When a card is removed from the list, the order should remain sequential and the card's relationship with the group should be cleared")
     void shouldSaveOrderOfCards_whenCardRemovedFromList() {
         Card card = group.getCard(2);
 
         group.removeCard(card);
 
-        assertThat(group.getCards()).hasSize(4)
+        assertThat(group.getCards())
+                .hasSize(4)
                 .extracting(Card::getOrderInGroup)
                 .containsExactly(0, 1, 2, 3);
         assertThat(card.getGroup()).isNull();
@@ -97,7 +101,8 @@ public class GroupTest {
     }
 
     @Test
-    @DisplayName("When the group does not contain the card to be removed, the method should return false and leave the list unchanged")
+    @DisplayName(
+            "When the group does not contain the card to be removed, the method should return false and leave the list unchanged")
     void shouldReturnFalse_whenGroupDoNotContainsCardToRemove() {
         Card card = new Card();
         List<Card> initialList = group.getCards();

@@ -16,12 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class ElementPlacementService {
 
-    public ElementPlacementService() { }
+    public ElementPlacementService() {}
 
     @Transactional
     protected ElementPlacement update(Element element, Shelf newShelf, Coordinates coordinates, Dimensions dimensions) {
         if (element instanceof Shelf root && root.isRoot()) {
-            throw new RootShelfUpdateException(element.getId(), element.getCollection().getId());
+            throw new RootShelfUpdateException(
+                    element.getId(), element.getCollection().getId());
         }
 
         ElementPlacement placement = element.getPlacement();
@@ -31,9 +32,15 @@ public class ElementPlacementService {
         if (dimensions != null) this.resize(placement, dimensions);
 
         if (!placement.getShelf().isRoot()
-                && (placement.getDimensions().isWiderThan(placement.getShelf().getPlacement().getDimensions())
-                || placement.getDimensions().isHigherThan(placement.getShelf().getPlacement().getDimensions()))) {
-            throw new BadShelfSwappingException(element.getId(), placement.getShelf().getId());
+                && (placement
+                                .getDimensions()
+                                .isWiderThan(placement.getShelf().getPlacement().getDimensions())
+                        || placement
+                                .getDimensions()
+                                .isHigherThan(
+                                        placement.getShelf().getPlacement().getDimensions()))) {
+            throw new BadShelfSwappingException(
+                    element.getId(), placement.getShelf().getId());
         }
 
         if (coordinates != null) {
@@ -48,10 +55,16 @@ public class ElementPlacementService {
     private void resize(ElementPlacement placement, Dimensions dimensions) {
         Element element = placement.getElement();
 
-        if (element instanceof Shelf shelf &&
-                shelf.getInnerPlacements().stream().anyMatch(innerPlacement ->
-                        innerPlacement.getCoordinates().x() + innerPlacement.getDimensions().width() > dimensions.width()
-                                || innerPlacement.getCoordinates().y() + innerPlacement.getDimensions().height() > dimensions.height())) {
+        if (element instanceof Shelf shelf
+                && shelf.getInnerPlacements().stream()
+                        .anyMatch(innerPlacement -> innerPlacement
+                                                        .getCoordinates()
+                                                        .x()
+                                                + innerPlacement.getDimensions().width()
+                                        > dimensions.width()
+                                || innerPlacement.getCoordinates().y()
+                                                + innerPlacement.getDimensions().height()
+                                        > dimensions.height())) {
             throw new BadElementResizingException(element.getId(), dimensions);
         }
 
@@ -66,10 +79,19 @@ public class ElementPlacementService {
             Dimensions shelfDimensions = currentShelf.getPlacement().getDimensions();
             newWidth = Math.min(dimensions.width(), shelfDimensions.width());
             newHeight = Math.min(dimensions.height(), shelfDimensions.height());
-            if (element instanceof Shelf shelf &&
-                    shelf.getInnerPlacements().stream().anyMatch(innerPlacement ->
-                            innerPlacement.getCoordinates().x() + innerPlacement.getDimensions().width() > newWidth
-                                    || innerPlacement.getCoordinates().y() + innerPlacement.getDimensions().height() > newHeight)) {
+            if (element instanceof Shelf shelf
+                    && shelf.getInnerPlacements().stream()
+                            .anyMatch(innerPlacement ->
+                                    innerPlacement.getCoordinates().x()
+                                                            + innerPlacement
+                                                                    .getDimensions()
+                                                                    .width()
+                                                    > newWidth
+                                            || innerPlacement.getCoordinates().y()
+                                                            + innerPlacement
+                                                                    .getDimensions()
+                                                                    .height()
+                                                    > newHeight)) {
                 throw new BadElementResizingException(element.getId(), dimensions);
             }
         }
@@ -100,14 +122,13 @@ public class ElementPlacementService {
         Element element = placement.getElement();
         Shelf currentShelf = placement.getShelf();
 
-        if (newShelf.equals(currentShelf) ||
-                (element instanceof Shelf shelf && !newShelf.isRoot() && newShelf.equals(shelf))) {
+        if (newShelf.equals(currentShelf)
+                || (element instanceof Shelf shelf && !newShelf.isRoot() && newShelf.equals(shelf))) {
             throw new BadShelfSwappingException(element.getId(), newShelf.getId());
         }
 
         Shelf validate = newShelf;
-        while (validate.getPlacement() != null &&
-                validate.getPlacement().getShelf() != null) {
+        while (validate.getPlacement() != null && validate.getPlacement().getShelf() != null) {
             validate = validate.getPlacement().getShelf();
             if (element instanceof Shelf shelf && shelf.equals(validate)) {
                 throw new BadShelfSwappingException(element.getId(), newShelf.getId());

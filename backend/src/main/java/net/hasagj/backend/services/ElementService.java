@@ -1,13 +1,11 @@
 package net.hasagj.backend.services;
 
-
 import net.hasagj.backend.dto.ElementResponse;
 import net.hasagj.backend.repositories.ElementRepository;
-import org.hibernate.proxy.HibernateProxy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,7 +16,9 @@ public class ElementService {
         this.repository = repository;
     }
 
-    public List<ElementResponse> getAll(Long collectionId) {
-        return repository.findAllByCollectionId(collectionId).stream().map(ElementResponse::from).toList();
+    public Page<ElementResponse> getAll(Long collectionId, Long userId, Pageable pageable) {
+        return repository
+                .findAllByCollectionIdAndCollectionOwnerId(collectionId, userId, pageable)
+                .map(ElementResponse::from);
     }
 }

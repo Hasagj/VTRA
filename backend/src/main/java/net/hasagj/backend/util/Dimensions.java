@@ -4,11 +4,8 @@ import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.DecimalMin;
 
 @Embeddable
-public record Dimensions(
-        @DecimalMin("80") float width,
-        @DecimalMin("80") float height
+public record Dimensions(@DecimalMin("80") float width, @DecimalMin("80") float height) {
 
-) {
     public static Dimensions defaultValue(ElementType type) {
         switch (type) {
             case SHELF, GROUP -> {
@@ -33,5 +30,4 @@ public record Dimensions(
     public boolean isHigherThan(Dimensions dimensions) {
         return this.height > dimensions.height;
     }
-
 }

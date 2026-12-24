@@ -1,42 +1,54 @@
 package net.hasagj.backend.models;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import net.hasagj.backend.util.Coordinates;
 import net.hasagj.backend.util.Dimensions;
 import net.hasagj.backend.util.ElementType;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 public class Card extends Element {
 
-    @OneToMany(mappedBy = "card", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(
+            mappedBy = "card",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @OrderBy("orderInCard ASC")
     private List<Photo> photos = new ArrayList<>();
 
     @ManyToOne
     private Group group;
+
     private Integer orderInGroup;
 
     protected Card() {}
 
-    public Card(String name, String description, Collection collection, Shelf shelf, Coordinates coordinates, Dimensions dimensions) {
+    public Card(
+            String name,
+            String description,
+            Collection collection,
+            Shelf shelf,
+            Coordinates coordinates,
+            Dimensions dimensions) {
         super(name, description, collection, shelf, coordinates, dimensions);
     }
 
     @Override
-    public ElementType getType() { return ElementType.CARD; }
-
-    public List<Photo> getPhotos() { return new ArrayList<>(this.photos); }
-
-    public Photo getPhoto(Integer position) {
-        return position == null ||  position < 0 || this.photos.size() <= position
-                ? null
-                : this.photos.get(position);
+    public ElementType getType() {
+        return ElementType.CARD;
     }
 
-    public boolean hasPhoto(Photo photo) { return photo != null && this.photos.contains(photo); }
+    public List<Photo> getPhotos() {
+        return new ArrayList<>(this.photos);
+    }
+
+    public Photo getPhoto(Integer position) {
+        return position == null || position < 0 || this.photos.size() <= position ? null : this.photos.get(position);
+    }
+
+    public boolean hasPhoto(Photo photo) {
+        return photo != null && this.photos.contains(photo);
+    }
 
     public boolean addPhoto(Photo photo, Integer position) {
         if (position == null || position < 0 || this.photos.size() < position || photo == null) return false;
@@ -72,9 +84,19 @@ public class Card extends Element {
         return true;
     }
 
-    public Group getGroup() { return this.group; }
-    protected void setGroup(Group group) { this.group = group; }
+    public Group getGroup() {
+        return this.group;
+    }
 
-    public Integer getOrderInGroup() { return this.orderInGroup; }
-    protected void setOrderInGroup(Integer orderInGroup) { this.orderInGroup = orderInGroup; }
+    protected void setGroup(Group group) {
+        this.group = group;
+    }
+
+    public Integer getOrderInGroup() {
+        return this.orderInGroup;
+    }
+
+    protected void setOrderInGroup(Integer orderInGroup) {
+        this.orderInGroup = orderInGroup;
+    }
 }

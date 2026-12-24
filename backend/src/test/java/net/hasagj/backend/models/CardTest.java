@@ -1,13 +1,11 @@
 package net.hasagj.backend.models;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 
 public class CardTest {
     private Card card;
@@ -21,14 +19,16 @@ public class CardTest {
     }
 
     @Test
-    @DisplayName("When a photo is inserted into the middle of the list, the order should remain sequential and the photo's relationship with the card should be set")
+    @DisplayName(
+            "When a photo is inserted into the middle of the list, the order should remain sequential and the photo's relationship with the card should be set")
     void shouldSaveOrderOfPhotos_whenAddingPhotoToMiddleOfList() {
         Photo photo = new Photo();
         int position = 2;
 
         card.addPhoto(photo, position);
 
-        assertThat(card.getPhotos()).hasSize(6)
+        assertThat(card.getPhotos())
+                .hasSize(6)
                 .extracting(Photo::getOrderInCard)
                 .containsExactly(0, 1, 2, 3, 4, 5);
         assertThat(photo.getCard()).isEqualTo(card);
@@ -37,13 +37,15 @@ public class CardTest {
     }
 
     @Test
-    @DisplayName("When a photo is removed from the list, the order should remain sequential and the photo's relationship with the card should be cleared")
+    @DisplayName(
+            "When a photo is removed from the list, the order should remain sequential and the photo's relationship with the card should be cleared")
     void shouldSaveOrderOfPhotos_whenPhotoRemovedFromList() {
         Photo photo = card.getPhoto(2);
 
         card.removePhoto(photo);
 
-        assertThat(card.getPhotos()).hasSize(4)
+        assertThat(card.getPhotos())
+                .hasSize(4)
                 .extracting(Photo::getOrderInCard)
                 .containsExactly(0, 1, 2, 3);
         assertThat(photo.getCard()).isNull();
@@ -52,7 +54,8 @@ public class CardTest {
     }
 
     @Test
-    @DisplayName("When the card does not contain the photo to be removed, the method should return false and leave the list unchanged")
+    @DisplayName(
+            "When the card does not contain the photo to be removed, the method should return false and leave the list unchanged")
     void shouldReturnFalse_whenCardDoNotContainsPhotoToRemove() {
         Photo photo = new Photo();
         List<Photo> initialList = card.getPhotos();

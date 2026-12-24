@@ -7,24 +7,13 @@ import net.hasagj.backend.util.Dimensions;
 public class BadElementMovingException extends BadArgumentException {
     public BadElementMovingException(Coordinates coordinates, Dimensions bounds) {
         super(String.format(
-                        "Coordinates (%s; %s) of creating element is out of bounds (width: %s, height: %s)",
-                        coordinates.x(),
-                        coordinates.y(),
-                        bounds.width(),
-                        bounds.height()
-                )
-        );
+                "Coordinates (%s; %s) of creating element is out of bounds (width: %s, height: %s)",
+                coordinates.x(), coordinates.y(), bounds.width(), bounds.height()));
     }
 
     public BadElementMovingException(Long elementId, Coordinates coordinates, Dimensions bounds) {
         super(String.format(
                 "Coordinates (%s; %s) of element (ID: %s) is out of bounds (width: %s, height: %s)",
-                coordinates.x(),
-                coordinates.y(),
-                elementId,
-                bounds.width(),
-                bounds.height()
-                )
-        );
+                coordinates.x(), coordinates.y(), elementId, bounds.width(), bounds.height()));
     }
 }

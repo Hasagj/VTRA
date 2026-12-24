@@ -7,8 +7,7 @@ import java.util.UUID;
 
 public final class SlugUtils {
 
-    private static final Transliterator TRANSLITERATOR =
-            Transliterator.getInstance("Any-Latin; Latin-ASCII");
+    private static final Transliterator TRANSLITERATOR = Transliterator.getInstance("Any-Latin; Latin-ASCII");
 
     private SlugUtils() {}
 
@@ -20,9 +19,7 @@ public final class SlugUtils {
         String fileNameOnly = Paths.get(originalFilename).getFileName().toString();
 
         int lastDotIndex = fileNameOnly.lastIndexOf('.');
-        String baseName = (lastDotIndex > 0)
-                ? fileNameOnly.substring(0, lastDotIndex)
-                : fileNameOnly;
+        String baseName = (lastDotIndex > 0) ? fileNameOnly.substring(0, lastDotIndex) : fileNameOnly;
 
         String latin = TRANSLITERATOR.transliterate(baseName).toLowerCase(Locale.ROOT);
 
