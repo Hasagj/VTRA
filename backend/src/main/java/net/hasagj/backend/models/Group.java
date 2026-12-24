@@ -1,17 +1,19 @@
 package net.hasagj.backend.models;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 import net.hasagj.backend.util.Coordinates;
 import net.hasagj.backend.util.Dimensions;
 import net.hasagj.backend.util.ElementType;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Entity
 @Table(name = "element_group")
 public class Group extends Element {
-    @OneToOne(mappedBy = "group", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToOne(
+            mappedBy = "group",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Photo photo;
 
     @OneToMany(mappedBy = "group", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
@@ -20,14 +22,25 @@ public class Group extends Element {
 
     protected Group() {}
 
-    public Group(String name, String description, Collection collection, Shelf shelf, Coordinates coordinates, Dimensions dimensions) {
+    public Group(
+            String name,
+            String description,
+            Collection collection,
+            Shelf shelf,
+            Coordinates coordinates,
+            Dimensions dimensions) {
         super(name, description, collection, shelf, coordinates, dimensions);
     }
 
     @Override
-    public ElementType getType() { return ElementType.GROUP; }
+    public ElementType getType() {
+        return ElementType.GROUP;
+    }
 
-    public Photo getPhoto() { return this.photo; }
+    public Photo getPhoto() {
+        return this.photo;
+    }
+
     public void addPhoto(Photo photo) {
         if (this.photo != null) {
             this.photo.setGroup(null);
@@ -43,12 +56,12 @@ public class Group extends Element {
         return true;
     }
 
-    public List<Card> getCards() { return new ArrayList<>(this.cards); }
+    public List<Card> getCards() {
+        return new ArrayList<>(this.cards);
+    }
 
     public Card getCard(Integer position) {
-        return position == null || position < 0 || this.cards.size() <= position
-                ? null
-                : this.cards.get(position);
+        return position == null || position < 0 || this.cards.size() <= position ? null : this.cards.get(position);
     }
 
     public boolean hasCard(Card card) {

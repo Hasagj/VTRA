@@ -1,6 +1,18 @@
 package net.hasagj.backend.services;
 
 import jakarta.annotation.PostConstruct;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Stream;
 import net.hasagj.backend.config.StorageProperties;
 import net.hasagj.backend.exceptions.photo.PhotoBadPathException;
 import net.hasagj.backend.exceptions.storage.FileIsNotImageException;
@@ -13,17 +25,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.*;
-import java.nio.file.attribute.FileTime;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.stream.Stream;
-
 @Service
 public class FileStorageService {
 
@@ -31,11 +32,8 @@ public class FileStorageService {
     private static final String STAGING_DIR = ".staging";
 
     // Белый список реальных MIME-типов и жестко заданных расширений
-    private static final Map<String, String> ALLOWED_IMAGE_TYPES = Map.of(
-            "image/jpeg", "jpg",
-            "image/png", "png",
-            "image/webp", "webp"
-    );
+    private static final Map<String, String> ALLOWED_IMAGE_TYPES =
+            Map.of("image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
 
     private final StorageProperties storageProperties;
     private final Tika tika = new Tika();
@@ -121,18 +119,9 @@ public class FileStorageService {
     }
 
     public String buildRelativePhotoPath(
-            Long collectionId,
-            String originalFilename,
-            Long photoId,
-            String validatedExtension
-    ) {
+            Long userId, String originalFilename, Long photoId, String validatedExtension) {
         String safeBaseName = SlugUtils.sanitizeBaseName(originalFilename);
-        return String.format("collection%d/%s%d.%s",
-                collectionId,
-                safeBaseName,
-                photoId,
-                validatedExtension
-        );
+        return String.format("user%d/%s%d.%s", userId, safeBaseName, photoId, validatedExtension);
     }
 
     @Scheduled(fixedRate = 3_600_000)
@@ -146,8 +135,7 @@ public class FileStorageService {
         int deletedCount = 0;
 
         try (Stream<Path> files = Files.list(stagingDir)) {
-            List<Path> expiredFiles = files
-                    .filter(Files::isRegularFile)
+            List<Path> expiredFiles = files.filter(Files::isRegularFile)
                     .filter(path -> isOlderThan(path, cutoff))
                     .toList();
 
@@ -172,5 +160,4 @@ public class FileStorageService {
             return false;
         }
     }
-
 }

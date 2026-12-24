@@ -1,13 +1,12 @@
 package net.hasagj.backend.controllers;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import net.hasagj.backend.dto.CardDto;
 import net.hasagj.backend.dto.PhotoDto;
 import net.hasagj.backend.services.CardService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/collections/{collectionId}/cards")
@@ -31,9 +30,7 @@ public class CardController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CardDto.Response createCard(
-            @PathVariable Long collectionId,
-            @Valid @RequestBody CardDto.CreateRequest createRequest
-    ) {
+            @PathVariable Long collectionId, @Valid @RequestBody CardDto.CreateRequest createRequest) {
         return cardService.create(collectionId, createRequest);
     }
 
@@ -41,8 +38,7 @@ public class CardController {
     public CardDto.Response updateCard(
             @PathVariable Long id,
             @PathVariable Long collectionId,
-            @Valid @RequestBody CardDto.UpdateRequest updateRequest
-    ) {
+            @Valid @RequestBody CardDto.UpdateRequest updateRequest) {
         return cardService.update(id, collectionId, updateRequest);
     }
 
@@ -57,8 +53,7 @@ public class CardController {
             @PathVariable Long id,
             @PathVariable Long collectionId,
             @PathVariable Long photoId,
-            @RequestParam(required = false, defaultValue = "0") Integer position
-    ) {
+            @RequestParam(required = false, defaultValue = "0") Integer position) {
         return cardService.addPhoto(id, collectionId, photoId, position);
     }
 
@@ -67,19 +62,13 @@ public class CardController {
             @PathVariable Long id,
             @PathVariable Long collectionId,
             @PathVariable Long photoId,
-            @RequestParam(required = false, defaultValue = "0") Integer position
-    ) {
+            @RequestParam(required = false, defaultValue = "0") Integer position) {
         return cardService.movePhoto(id, collectionId, photoId, position);
     }
 
     @DeleteMapping("/{id}/photos/{photoId}")
     public PhotoDto.SimpleResponse removePhotoFromCard(
-            @PathVariable Long id,
-            @PathVariable Long collectionId,
-            @PathVariable Long photoId
-    ) {
+            @PathVariable Long id, @PathVariable Long collectionId, @PathVariable Long photoId) {
         return cardService.removePhoto(id, collectionId, photoId);
     }
-
-
 }
