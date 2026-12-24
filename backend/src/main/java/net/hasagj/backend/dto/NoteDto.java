@@ -8,6 +8,8 @@ import net.hasagj.backend.util.Dimensions;
 import net.hasagj.backend.util.ElementType;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 public sealed interface NoteDto {
     record CreateRequest(
             @Nullable @Size(max = 2_000) String description,
@@ -35,18 +37,27 @@ public sealed interface NoteDto {
         }
     }
 
-    record Response(Long id, @Nullable String description, Long collectionId, ElementPlacementResponse placement)
+    record Response(
+            Long id,
+            @Nullable String description,
+            Long collectionId,
+            ElementPlacementResponse placement,
+            List<ElementResponse> elements)
             implements NoteDto {
         public static Response from(Note note) {
             return new Response(
                     note.getId(),
                     note.getDescription(),
                     note.getCollection().getId(),
-                    ElementPlacementResponse.from(note.getPlacement()));
+                    ElementPlacementResponse.from(note.getPlacement()),
+                    note.getElements().stream().map(ElementResponse::from).toList());
         }
     }
 
-    record SimpleResponse(Long id, @Nullable String description, ElementPlacementResponse placement)
+    record SimpleResponse(
+            Long id,
+            @Nullable String description,
+            ElementPlacementResponse placement)
             implements NoteDto {
         public static SimpleResponse from(Note note) {
             return new SimpleResponse(

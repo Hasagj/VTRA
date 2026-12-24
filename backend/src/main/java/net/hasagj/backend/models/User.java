@@ -77,10 +77,9 @@ public class User {
         this.profileImage = profileImage;
     }
 
-    public boolean removeProfileImage(Photo profileImage) {
+    public boolean removeProfileImage() {
         if (this.profileImage == null) return false;
         this.profileImage = null;
-        profileImage.setUser(null);
         return true;
     }
 

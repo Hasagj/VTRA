@@ -66,7 +66,6 @@ public sealed interface UserDto {
             String username,
             String displayName,
             String email,
-            String passwordHash,
             PhotoDto.SimpleResponse profileImage)
             implements UserDto {
         public static Response from(User user) {
@@ -75,16 +74,22 @@ public sealed interface UserDto {
                     user.getUsername(),
                     user.getDisplayName(),
                     user.getEmail(),
-                    user.getPasswordHash(),
-                    PhotoDto.SimpleResponse.from(user.getProfileImage()));
+                    user.getProfileImage() != null ? PhotoDto.SimpleResponse.from(user.getProfileImage()) : null);
         }
     }
 
-    record SimpleResponse(Long id, String username, String displayName, String email, String passwordHash)
+    record SimpleResponse(
+            Long id,
+            String username,
+            String displayName,
+            String email)
             implements UserDto {
         public static SimpleResponse from(User user) {
             return new SimpleResponse(
-                    user.getId(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getPasswordHash());
+                    user.getId(),
+                    user.getUsername(),
+                    user.getDisplayName(),
+                    user.getEmail());
         }
     }
 }
