@@ -43,7 +43,7 @@ public class AuthService {
                 .findByUsernameOrEmail(loginRequest.login(), loginRequest.login())
                 .orElseThrow(() -> new BadCredentialsException("Invalid login"));
 
-        if (passwordEncoder.matches(loginRequest.password(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(loginRequest.password(), user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid password");
         }
 

@@ -123,7 +123,7 @@ public class CardService {
         if (position == null || position < 0) throw new PhotoBadPositionException(position);
         Card card = this.find(id, collectionId, userId);
         Photo photo = photoRepository
-                .findByIdAndCollectionIdAndCollectionOwnerId(photoId, collectionId, userId)
+                .findByIdAndUserId(photoId, userId)
                 .orElseThrow(() -> new PhotoNotFoundException(photoId));
         if (photo.getCard() != null)
             throw new PhotoAddingException(photoId, photo.getCard().getId());

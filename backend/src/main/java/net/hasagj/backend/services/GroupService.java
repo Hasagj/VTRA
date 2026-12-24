@@ -122,7 +122,7 @@ public class GroupService {
     public PhotoDto.Response addPhoto(Long id, Long collectionId, Long userId, Long photoId) {
         Group group = this.find(id, collectionId, userId);
         Photo photo = photoRepository
-                .findByIdAndCollectionIdAndCollectionOwnerId(photoId, collectionId, userId)
+                .findByIdAndUserId(photoId, userId)
                 .orElseThrow(() -> new PhotoNotFoundException(photoId));
         if (photo.getGroup() != null) throw new PhotoAddingException(photoId, photo.getId());
         group.addPhoto(photo);

@@ -91,7 +91,7 @@ public class UserService {
         User user = this.find(id);
         Photo photo =
                 photoRepository.findByIdAndUserId(photoId, id).orElseThrow(() -> new PhotoNotFoundException(photoId));
-        if (user.getProfileImage() != null && !user.removeProfileImage(user.getProfileImage()))
+        if (user.getProfileImage() != null && !user.removeProfileImage())
             throw new PhotoNotFoundException(photoId);
         user.addProfileImage(photo);
         return PhotoDto.SimpleResponse.from(photo);
@@ -102,7 +102,7 @@ public class UserService {
         User user = this.find(id);
         Photo photo =
                 photoRepository.findByIdAndUserId(photoId, id).orElseThrow(() -> new PhotoNotFoundException(photoId));
-        if (!user.removeProfileImage(photo)) throw new PhotoNotFoundException(photoId);
+        if (!user.removeProfileImage()) throw new PhotoNotFoundException(photoId);
         return PhotoDto.SimpleResponse.from(photo);
     }
 
