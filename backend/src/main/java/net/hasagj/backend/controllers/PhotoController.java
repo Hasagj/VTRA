@@ -62,7 +62,7 @@ public class PhotoController {
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contentType))
-                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePrivate())
                 .body(resource);
     }
 
