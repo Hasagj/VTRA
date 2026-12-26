@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.hibernate.proxy.HibernateProxy;
 
 @Entity
+@Table(name = "app_user")
 public class User {
 
     @Id

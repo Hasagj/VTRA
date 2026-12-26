@@ -39,7 +39,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .claim("username", username)
-                .claim("type", type)
+                .claim("type", type.name())
                 .issuedAt(now)
                 .signWith(signingKey)
                 .expiration(new Date(now.getTime() + expirationTime))
@@ -53,7 +53,7 @@ public class JwtService {
     public boolean isTokenValid(String token, TokenType expectedType) {
         try {
             Claims claims = this.extractAllClaims(token);
-            TokenType type = claims.get("type", TokenType.class);
+            TokenType type = TokenType.valueOf(claims.get("type", String.class));
             return expectedType.equals(type) && claims.getExpiration().after(new Date());
         } catch (JwtException | IllegalArgumentException e) {
             return false;
