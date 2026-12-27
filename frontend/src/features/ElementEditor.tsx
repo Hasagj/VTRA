@@ -84,7 +84,11 @@ export function ElementEditor({ collectionId, kind, element, shelf, elements, ac
     })
   }
 
-  return <Panel title={element ? (kind === 'notes' ? labels[kind] : element.name) : `Создать: ${labels[kind].toLowerCase()}`} close={close}>
+  const panelTitle = element
+    ? (kind === 'notes' ? labels[kind] : element.name)
+    : `Новая ${labels[kind].toLowerCase()}`
+
+  return <Panel title={panelTitle} close={close}>
     <ErrorMessage message={details.error} />
     {element && !details.data && details.loading && <p role="status">Загрузка элемента…</p>}
     {(!element || details.data) && <form className="stack"

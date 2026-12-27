@@ -1,8 +1,21 @@
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
+import { clearAuthIssue, useAuthIssue } from '../lib/session'
 
 export function ErrorMessage({ message }: { message: string }) {
-  return message ? <p className="error" role="alert">{message}</p> : null
+  return message && !message.startsWith('AUTH_ERROR:') ? <p className="error" role="alert">{message}</p> : null
+}
+
+export function AuthErrorDialog() {
+  const message = useAuthIssue()
+  if (!message) return null
+  return <div className="auth-error-backdrop" role="presentation">
+    <section className="auth-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="auth-error-title">
+      <h2 id="auth-error-title">Не удалось выполнить вход</h2>
+      <p>{message}</p>
+      <button className="primary" type="button" onClick={clearAuthIssue}>Понятно</button>
+    </section>
+  </div>
 }
 
 export function Panel({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {

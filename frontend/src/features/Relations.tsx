@@ -25,20 +25,20 @@ export function CardPhotos({ collectionId, id, run, busy, photos, library, refre
     <h3>Фотографии карточки</h3>
     <ol className="item-list">
       {photos.map((photo, index) => <li key={photo.id}>
-        <PhotoPreview collectionId={collectionId} photo={photo} />
+        <PhotoPreview photo={photo} />
         <PositionButtons index={index} length={photos.length} busy={busy}
           move={(position) => void run(async () => { await api.cardPhoto(collectionId, id, 'PUT', photo.id, position) })}
           remove={() => void run(async () => { await api.cardPhoto(collectionId, id, 'DELETE', photo.id) })} />
       </li>)}
     </ol>
-    <PhotoForm collectionId={collectionId} busy={busy} run={run} refresh={refresh}
+    <PhotoForm busy={busy} run={run} refresh={refresh}
       available={library.filter((photo) => photo.cardId == null)}
       attach={(photoId) => api.cardPhoto(collectionId, id, 'POST', photoId, photos.length)} />
   </section>
 }
 
-function PhotoForm({ collectionId, available, busy, attach, run, refresh }: {
-  collectionId: number; available: Photo[]; busy: boolean
+function PhotoForm({ available, busy, attach, run, refresh }: {
+  available: Photo[]; busy: boolean
   attach: (photoId: number) => Promise<unknown>; run: Run; refresh: () => void
 }) {
   const [uploadVersion, setUploadVersion] = useState(0)
@@ -58,7 +58,7 @@ function PhotoForm({ collectionId, available, busy, attach, run, refresh }: {
       <button disabled={busy}>Привязать выбранное фото</button>
     </form> : <p className="muted">Нет доступных фото для привязки</p>}
     <PhotoUpload key={uploadVersion} busy={busy} label="Загрузить и привязать" upload={(file) => run(async () => {
-      const photo = await api.uploadPhoto(collectionId, file)
+      const photo = await api.uploadPhoto(file)
       setUploadVersion((value) => value + 1)
       try {
         await attach(photo.id)
@@ -98,10 +98,10 @@ export function GroupContents({ collectionId, id, run, busy, elements, cards, li
     </form>}
     <h3>Фото группы</h3>
     {groupPhoto ? <>
-      <PhotoPreview key={groupPhoto.id} collectionId={collectionId} photo={groupPhoto} />
+      <PhotoPreview photo={groupPhoto} />
       <button disabled={busy} onClick={() =>
         void run(async () => { await api.groupPhoto(collectionId, id) })}>Отвязать фото</button>
-    </> : photoLibraryReady ? <PhotoForm collectionId={collectionId} busy={busy} run={run} refresh={refresh}
+    </> : photoLibraryReady ? <PhotoForm busy={busy} run={run} refresh={refresh}
       available={library.filter((photo) => photo.groupId == null)}
       attach={(photoId) => api.groupPhoto(collectionId, id, photoId)} />
       : <p className="muted">Привязка доступна после загрузки библиотеки фото</p>}

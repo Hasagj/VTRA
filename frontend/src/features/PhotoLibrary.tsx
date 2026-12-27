@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { ErrorMessage, formData } from '../components/Common'
 import { api } from '../lib/api'
@@ -8,18 +8,52 @@ import type { Photo } from '../types/api'
 
 export const photoName = (photo: Photo) => photo.path.split(/[\\/]/).pop() || `Фото №${photo.id}`
 
-export function PhotoPreview({ collectionId, photo, alt = 'Фото коллекции' }: {
-  collectionId: number; photo: Photo; alt?: string
+export function PhotoPreview({ photo, alt = 'Фотография' }: {
+  photo: Photo; alt?: string
 }) {
-  const [failed, setFailed] = useState(false)
-  return failed
-    ? <span className="muted photo-unavailable">Фото недоступно</span>
-    : <img className="photo-preview" src={api.photoContent(collectionId, photo.id)} alt={alt}
-      loading="lazy" draggable={false} onError={() => setFailed(true)} />
+  return <PhotoImage key={photo.id} id={photo.id} alt={alt} />
 }
 
-export function ElementPhotos({ collectionId, photos, name, select }: {
-  collectionId: number; photos: Photo[]; name: string; select?: () => void
+function PhotoImage({ id, alt }: { id: number; alt: string }) {
+  const placeholder = useRef<HTMLSpanElement>(null)
+  const [url, setUrl] = useState<string>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    let objectUrl: string | undefined
+    function load() {
+      void api.photoContent(id, controller.signal).then((blob) => {
+        if (controller.signal.aborted) return
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+      }).catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
+    }
+    const node = placeholder.current
+    const observer = node && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer?.disconnect()
+        load()
+      }
+    }, { rootMargin: '160px' }) : undefined
+    if (observer && node) observer.observe(node)
+    else load()
+    return () => {
+      observer?.disconnect()
+      controller.abort()
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [id])
+
+  return failed
+    ? <span className="muted photo-unavailable">Фото недоступно</span>
+    : url ? <img className="photo-preview" src={url} alt={alt} draggable={false} onError={() => setFailed(true)} />
+      : <span ref={placeholder} className="muted photo-unavailable">Загрузка фото…</span>
+}
+
+export function ElementPhotos({ photos, name, select }: {
+  photos: Photo[]; name: string; select?: () => void
 }) {
   const [photoId, setPhotoId] = useState(photos[0].id)
   const index = Math.max(0, photos.findIndex((photo) => photo.id === photoId))
@@ -28,7 +62,7 @@ export function ElementPhotos({ collectionId, photos, name, select }: {
   function step(direction: number) {
     setPhotoId(photos[(index + direction + photos.length) % photos.length].id)
   }
-  const image = <PhotoPreview key={photo.id} collectionId={collectionId} photo={photo} alt={name} />
+  const image = <PhotoPreview photo={photo} alt={name} />
   return <div className="element-photo-frame">
     {select ? <button className="element-photo-select" type="button" aria-label={`Выбрать «${name}»`} onClick={select}>
       {image}
@@ -66,24 +100,25 @@ export function PhotoUpload({ busy, upload, label = 'Загрузить фото
   </form>
 }
 
-function PhotoInfo({ collectionId, photo, version }: { collectionId: number; photo: Photo; version: number }) {
-  const result = useLoad(() => api.photo(collectionId, photo.id), version, photo.id)
+function PhotoInfo({ photo, version }: { photo: Photo; version: number }) {
+  const result = useLoad(() => api.photo(photo.id), version, photo.id)
   return <div>
-    <PhotoPreview collectionId={collectionId} photo={photo} />
+    <PhotoPreview photo={photo} />
     <ErrorMessage message={result.error} />
     {result.data && <p className="muted">Карточка: {result.data.cardId ?? '—'} · Группа: {result.data.groupId ?? '—'}</p>}
   </div>
 }
 
-export function PhotoLibrary({ collectionId, run, busy, version }: {
-  collectionId: number; run: Run; busy: boolean; version: number
+export function PhotoLibrary({ run, busy, version }: {
+  run: Run; busy: boolean; version: number
 }) {
-  const result = useLoad(() => api.photos(collectionId), version)
+  const result = useLoad(api.photos, version)
+  const profile = useLoad(api.profile, version)
   const [selected, setSelected] = useState<number>()
   const [uploadVersion, setUploadVersion] = useState(0)
   return <>
     <PhotoUpload key={uploadVersion} busy={busy} upload={(file) => run(async () => {
-      const photo = await api.uploadPhoto(collectionId, file)
+      const photo = await api.uploadPhoto(file)
       setSelected(photo.id)
       setUploadVersion((value) => value + 1)
     })} />
@@ -95,10 +130,13 @@ export function PhotoLibrary({ collectionId, run, busy, version }: {
         <button className="path" type="button" aria-expanded={photo.id === selected}
           onClick={() => setSelected(photo.id === selected ? undefined : photo.id)}>{photoName(photo)}</button>
         {photo.id === selected && <div className="stack">
-          <PhotoInfo collectionId={collectionId} photo={photo} version={version} />
+          <PhotoInfo photo={photo} version={version} />
           <button className="danger" disabled={busy} onClick={() => {
             if (window.confirm(`Удалить фото «${photoName(photo)}»?`)) void run(async () => {
-              await api.deletePhoto(collectionId, photo.id)
+              if (profile.data?.profileImage?.id === photo.id) {
+                await api.avatar(photo.id, 'DELETE')
+              }
+              await api.deletePhoto(photo.id)
               setSelected(undefined)
             })
           }}>Удалить фото</button>

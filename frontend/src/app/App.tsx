@@ -1,8 +1,14 @@
 import { useState } from 'react'
-import { Menu, Smile } from 'lucide-react'
+import { Menu, PanelRight } from 'lucide-react'
 import { UserPanel } from '../features/UserPanel'
 import { CollectionsPage } from '../features/CollectionsPage'
 import { Workspace } from '../features/Workspace'
+import { AuthPage, ProfilePage } from '../features/AccountPage'
+import { LandingPage } from '../features/LandingPage'
+import { setSession, useSession } from '../lib/session'
+import { AuthErrorDialog } from '../components/Common'
+import { useLoad } from '../lib/state'
+import { api } from '../lib/api'
 import type { Collection } from '../types/api'
 
 export type UserPage = 'profile' | 'collections'
@@ -10,20 +16,24 @@ type AppPage = UserPage | 'workspace'
 export type Theme = 'chrome' | 'vectorheart' | 'dorfic' | 'aero'
 
 export function App() {
+  const session = useSession()
+  const [publicPage, setPublicPage] = useState<'landing' | 'login' | 'register'>('landing')
+  return <>
+    {session ? <SignedInApp /> : <div className="app-shell" data-theme="vectorheart" data-theme-ready>
+      {publicPage === 'landing' && <LandingPage onLogin={() => setPublicPage('login')} onRegister={() => setPublicPage('register')} />}
+      {publicPage !== 'landing' && <AuthPage initialRegistering={publicPage === 'register'} onBack={() => setPublicPage('landing')} />}
+    </div>}
+    <AuthErrorDialog />
+  </>
+}
+function SignedInApp() {
   const [collection, setCollection] = useState<Collection>()
   const [userOpen, setUserOpen] = useState(false)
   const [managementOpen, setManagementOpen] = useState(false)
   const [clearSelectionSignal, setClearSelectionSignal] = useState(0)
   const [page, setPage] = useState<AppPage>('profile')
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('collection-theme')
-    return saved === 'aero' || saved === 'dorfic' || saved === 'vectorheart' ? saved : 'chrome'
-  })
-
-  function changeTheme(value: Theme) {
-    localStorage.setItem('collection-theme', value)
-    setTheme(value)
-  }
+  const [photoRevision, setPhotoRevision] = useState(0)
+  const profile = useLoad(api.profile, photoRevision)
 
   function navigate(value: UserPage) {
     setPage(value)
@@ -31,9 +41,9 @@ export function App() {
     setManagementOpen(false)
   }
 
-  return <div className="app-shell" data-theme={theme} data-theme-ready>
+  return <div className="app-shell" data-theme="vectorheart" data-theme-ready>
     <header className="topbar">
-      <button className="icon-button avatar" aria-label="Меню пользователя"
+      <button className="icon-button user-menu-toggle" aria-label="Меню пользователя"
         aria-expanded={userOpen} aria-controls={userOpen ? 'user-panel' : undefined}
         onClick={() => {
           const opening = !userOpen
@@ -42,7 +52,7 @@ export function App() {
             setManagementOpen(false)
             setClearSelectionSignal((value) => value + 1)
           }
-        }}><Smile /></button>
+        }}><Menu aria-hidden="true" /></button>
       <h1>{page === 'workspace' ? collection?.name : page === 'collections' ? 'Коллекции' : 'Профиль'}</h1>
       {collection && page === 'workspace' && <button className="icon-button management-toggle"
         aria-label="Управление коллекцией" aria-expanded={managementOpen}
@@ -50,10 +60,10 @@ export function App() {
         onClick={() => {
           setUserOpen(false)
           setManagementOpen(!managementOpen)
-        }}><Menu /></button>}
+        }}><PanelRight aria-hidden="true" /></button>}
     </header>
     <main className="app-main">
-      {page === 'profile' && <section className="empty-screen profile-screen" aria-label="Профиль"><h2>Это вы )</h2></section>}
+      {page === 'profile' && <ProfilePage signOut={() => setSession(null)} onPhotosChange={() => setPhotoRevision((value) => value + 1)} />}
       {page === 'collections' && <CollectionsPage current={collection}
         choose={(value) => {
           setCollection(value)
@@ -64,9 +74,10 @@ export function App() {
       {collection && <div className="collection-screen" hidden={page !== 'workspace'}>
         <Workspace key={collection.id} collectionId={collection.id} managementOpen={managementOpen}
           setManagementOpen={setManagementOpen} clearSelectionSignal={clearSelectionSignal}
-          shortcutsEnabled={page === 'workspace' && !userOpen} waterEffects={theme === 'aero'} />
+          shortcutsEnabled={page === 'workspace' && !userOpen} waterEffects={false} photoRevision={photoRevision} />
       </div>}
-      {userOpen && <UserPanel page={page === 'workspace' ? null : page} setPage={navigate} currentTheme={theme} onThemeChange={changeTheme}
+      {userOpen && <UserPanel page={page === 'workspace' ? null : page} setPage={navigate}
+        profileImage={profile.data?.profileImage} displayName={profile.data?.displayName}
         close={() => setUserOpen(false)} />}
     </main>
   </div>

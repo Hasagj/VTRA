@@ -8,9 +8,8 @@ export type ViewableElement = (Element | (NamedElement & { kind: 'shelves'; desc
   kind: 'cards' | 'groups' | 'shelves'
 }
 
-export function FullscreenViewer({ collectionId, item, group, shelf, photos, notes, members, children,
+export function FullscreenViewer({ item, group, shelf, photos, notes, members, children,
   open, back, close }: {
-  collectionId: number
   item: ViewableElement
   group?: Element
   shelf?: NamedElement
@@ -45,7 +44,7 @@ export function FullscreenViewer({ collectionId, item, group, shelf, photos, not
           <article className="element cards group-card viewer-tile">
             <header className="element-top viewer-element-top"><span>{card.name}</span></header>
             {photo ? <div className="element-photo-frame viewer-thumbnail">
-              <PhotoPreview key={photo.id} collectionId={collectionId} photo={photo} alt="" />
+              <PhotoPreview photo={photo} alt="" />
             </div> : card.description && <div className="element-content natural-description">
               <p className="element-description">{card.description}</p>
             </div>}
@@ -98,7 +97,7 @@ export function FullscreenViewer({ collectionId, item, group, shelf, photos, not
         <header className="element-top viewer-element-top viewer-card-heading">
           <h2 id="fullscreen-title" ref={heading} tabIndex={-1}>{item.name}</h2>
         </header>
-        {cardPhotos?.length ? <ElementPhotos collectionId={collectionId} photos={cardPhotos} name={item.name} /> : null}
+        {cardPhotos?.length ? <ElementPhotos photos={cardPhotos} name={item.name} /> : null}
         {item.description && <div className="element-content natural-description viewer-card-description">
           <p className="element-description">{item.description}</p>
         </div>}
@@ -111,7 +110,7 @@ export function FullscreenViewer({ collectionId, item, group, shelf, photos, not
     </div> : <article className="viewer-container" key={item.id}>
       <header className={`viewer-container-header${groupPhoto ? ' with-group-photo' : ''}`}>
         {groupPhoto && <div className="viewer-group-photo">
-          <PhotoPreview key={groupPhoto.id} collectionId={collectionId} photo={groupPhoto} alt={`Фото группы «${item.name}»`} />
+          <PhotoPreview photo={groupPhoto} alt={`Фото группы «${item.name}»`} />
         </div>}
         <div className="viewer-heading">
           <h2 id="fullscreen-title" ref={heading} tabIndex={-1}>{item.name}</h2>

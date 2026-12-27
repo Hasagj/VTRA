@@ -133,8 +133,9 @@ function connectionPath(from: BoardPosition, to: BoardPosition) {
   return `M ${ax + dx * sourceScale} ${ay + dy * sourceScale} L ${bx - dx * targetScale} ${by - dy * targetScale}`
 }
 
-export function Workspace({ collectionId, managementOpen, setManagementOpen, clearSelectionSignal, shortcutsEnabled, waterEffects }: {
+export function Workspace({ collectionId, managementOpen, setManagementOpen, clearSelectionSignal, shortcutsEnabled, waterEffects, photoRevision }: {
   collectionId: number
+  photoRevision: number
   managementOpen: boolean
   setManagementOpen: (open: boolean) => void
   clearSelectionSignal: number
@@ -159,23 +160,24 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
   const pan = useRef<Pan | undefined>(undefined)
   const actions = useActions()
   const photoDetails = useLoad(async () => {
-    const photos = await api.photos(collectionId)
+    const photos = await api.photos()
     const details: PhotoDetail[] = []
     let error = ''
     for (let start = 0; start < photos.length; start += 8) {
-      const batch = await Promise.allSettled(photos.slice(start, start + 8).map((photo) => api.photo(collectionId, photo.id)))
+      const batch = await Promise.allSettled(photos.slice(start, start + 8).map((photo) => api.photo(photo.id)))
       for (const result of batch) {
         if (result.status === 'fulfilled') details.push(result.value)
         else if (!error) error = String(result.reason)
       }
     }
     return { details, error }
-  }, actions.version, collectionId)
+  }, actions.version + photoRevision, collectionId)
   const result = useLoad(async () => {
-    const [shelves, cards, groups, notes] = await Promise.all([
-      api.list(collectionId, 'shelves'), api.list(collectionId, 'cards'),
-      api.list(collectionId, 'groups'), api.notes(collectionId),
+    const [shelves, cards, groups, noteSummaries] = await Promise.all([
+      api.shelves(collectionId), api.cards(collectionId),
+      api.groups(collectionId), api.notes(collectionId),
     ])
+    const notes = await Promise.all(noteSummaries.map((note) => api.note(collectionId, note.id)))
     const [cardDetails, groupDetails, shelfDetails] = await Promise.all([
       Promise.all(cards.map((card) => api.detail(collectionId, 'cards', card.id))),
       Promise.all(groups.map((group) => api.detail(collectionId, 'groups', group.id))),
@@ -285,7 +287,8 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
   }
   const elementsById = new Map(data.elements.map((item) => [item.id, item]))
   const noteLinks = Object.fromEntries(data.notes.map((note) => [
-    note.id, (note.elementIds ?? savedLinks[note.id] ?? []).filter((id) => elementsById.has(id)),
+    note.id, (note.elements?.map((element) => element.id) ?? note.elementIds ?? savedLinks[note.id] ?? [])
+      .filter((id) => elementsById.has(id)),
   ]))
 
   const root = data.shelves.find((item) => item.placement == null)
@@ -313,7 +316,8 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
   const viewerShelfId = viewerItem?.kind === 'cards' ? viewerGroup?.placement.shelfId ?? viewerItem.placement?.shelfId : undefined
   const viewerShelf = data.shelves.find((candidate) => candidate.id === viewerShelfId)
   const viewerNotes = viewerItem ? data.notes.filter((note) =>
-    (note.elementIds ?? savedLinks[note.id] ?? []).includes(viewerItem.id) && note.description?.trim())
+    (note.elements?.some((element) => element.id === viewerItem.id) ??
+      (note.elementIds ?? savedLinks[note.id] ?? []).includes(viewerItem.id)) && note.description?.trim())
     .map((note) => note.description!) : []
   function groupMembers(id: number) {
     return (data.groupCards.find((group) => group.groupId === id)?.cardIds ?? [])
@@ -694,7 +698,7 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
           onPointerDown={(event) => event.stopPropagation()}
           onClick={() => setViewerHistory([item.id])}><Square /></button>}
       </header>
-      {photos && <ElementPhotos collectionId={collectionId} photos={photos} name={item.name} select={() => inspect(item.id)} />}
+      {photos && <ElementPhotos photos={photos} name={item.name} select={() => inspect(item.id)} />}
       {body && (!nested || selectedItem || !photos?.length) && <button className={`element-content ${item.kind === 'cards' ? 'card-description' : 'natural-description'}${isGroup && layout?.cards.length ? ' group-description' : ''}${item.kind === 'shelves' ? ' shelf-description' : ''}`}
         style={frameHeight == null ? undefined : { height: frameHeight }} aria-label={item.name} onClick={() => inspect(item.id)}>
         <span className="element-description">{body}</span>
@@ -981,7 +985,7 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
           <button className="icon-button" aria-label="Закрыть управление коллекцией" onClick={() => setManagementOpen(false)}><X /></button>
         </div>
         {inspector?.view === 'photos' && <Panel title="Фотографии" close={close}>
-          <PhotoLibrary collectionId={collectionId} {...actions} />
+          <PhotoLibrary {...actions} />
         </Panel>}
         {editorShelf && inspector?.view === 'create' && <ElementEditor key={`new-${inspector.kind}-${editorShelf.id}`}
           collectionId={collectionId} kind={inspector.kind} shelf={editorShelf} elements={data.elements}
@@ -1018,7 +1022,7 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
         </div>}
       </aside>}
     </div>
-    {viewerItem && <FullscreenViewer collectionId={collectionId} item={viewerItem} group={viewerGroup} shelf={viewerShelf}
+    {viewerItem && <FullscreenViewer item={viewerItem} group={viewerGroup} shelf={viewerShelf}
       photos={elementPhotos} notes={viewerNotes} members={groupMembers} children={shelfChildren}
       open={(id) => setViewerHistory((history) => [...history, id])}
       back={viewerHistory.length > 1 ? () => setViewerHistory((history) => history.slice(0, -1)) : undefined}

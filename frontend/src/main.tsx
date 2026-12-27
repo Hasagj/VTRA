@@ -6,6 +6,8 @@ import './styles/glass.css'
 import './styles/aero.css'
 import './styles/dorfic.css'
 import './styles/fullscreen.css'
+import './styles/account.css'
+import './styles/redesign.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

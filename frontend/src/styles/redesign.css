@@ -1,0 +1,486 @@
+/* VTRA / Vectorheart Cyber-Tech Editorial */
+:root {
+  --ce-black: #08080b;
+  --ce-black-raised: #111114;
+  --ce-white: #f7f7f5;
+  --ce-paper: #19191e;
+  --ce-grey: #25252b;
+  --ce-mid: #a5a5aa;
+  --ce-muted: #a5a5aa;
+  --ce-line: #f7f7f526;
+  --ce-pink: #ff167a;
+  --ce-pink-soft: #ffd7e8;
+  --ce-orange: #ff542d;
+  --ce-lime: #d7ff32;
+  --ce-blue: #45d9ff;
+  --ce-shadow: 0 8px 24px #11111418;
+}
+
+body { margin: 0; background: var(--ce-black); color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] {
+  --ink: var(--ce-white); --secondary: var(--ce-muted); --muted: var(--ce-muted);
+  --surface: var(--ce-black-raised); --paper: var(--ce-black); --hover: var(--ce-grey);
+  --line: var(--ce-line); --accent: var(--ce-pink); --selected: #54152f;
+  --radius: 2px; --element-frame-inset: 8px; --photo-frame-radius: 2px;
+  min-width: 0; color: var(--ce-white); background: var(--ce-black);
+  font-family: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+}
+
+.app-shell[data-theme="vectorheart"] button:not(.panel-scrim),
+.app-shell[data-theme="vectorheart"] input,
+.app-shell[data-theme="vectorheart"] textarea,
+.app-shell[data-theme="vectorheart"] select {
+  border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-black-raised);
+  color: var(--ce-white); box-shadow: none; clip-path: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+.app-shell[data-theme="vectorheart"] button:hover:not(:disabled):not(.panel-scrim) { background: var(--ce-grey); border-color: var(--ce-pink); }
+.app-shell[data-theme="vectorheart"] button:active:not(:disabled):not(.panel-scrim) { transform: translateY(1px); background: #54152f; }
+.app-shell[data-theme="vectorheart"] button.primary, .app-shell[data-theme="vectorheart"] .primary { background: var(--ce-pink); border-color: var(--ce-pink); color: var(--ce-black); font-weight: 600; }
+.app-shell[data-theme="vectorheart"] button.primary:hover:not(:disabled), .app-shell[data-theme="vectorheart"] .primary:hover:not(:disabled) { background: var(--ce-white); border-color: var(--ce-white); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] button.danger, .app-shell[data-theme="vectorheart"] .danger { color: #ff7c9d; }
+.app-shell[data-theme="vectorheart"] .error { border-color: var(--ce-orange); border-radius: 0; background: #30241d; color: #ffb09a; }
+.app-shell[data-theme="vectorheart"] :focus-visible { outline: 2px solid var(--ce-pink); outline-offset: 2px; }
+
+/* Application shell */
+.app-shell[data-theme="vectorheart"] .topbar { z-index: 10; min-height: 64px; padding: 8px 24px; border-bottom: 1px solid var(--ce-black); background: var(--ce-black); color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] .topbar h1 { min-width: 0; color: var(--ce-white); font-size: clamp(18px, 2vw, 26px); font-weight: 500; }
+.app-shell[data-theme="vectorheart"] .icon-button, .app-shell[data-theme="vectorheart"] .avatar { border-color: var(--ce-white); border-radius: 50%; background: var(--ce-black-raised); color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] .icon-button:hover:not(:disabled), .app-shell[data-theme="vectorheart"] .avatar:hover:not(:disabled), .app-shell[data-theme="vectorheart"] .management-toggle:hover:not(:disabled) { background: var(--ce-pink); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .app-main { min-width: 0; min-height: 0; background: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .board { min-width: 0; background: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .board-foot { min-height: 48px; padding: 8px 24px; border-top: 1px solid var(--ce-black); background: var(--ce-black); color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] .canvas-scroll { background: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .canvas { background: var(--ce-black-raised); background-image: none; }
+.app-shell[data-theme="vectorheart"] .canvas-empty { color: var(--ce-muted); }
+.app-shell[data-theme="vectorheart"] .board-zoom button { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 2px; background: var(--ce-white); color: var(--ce-black); }
+
+/* Public landing */
+.landing-page { height: 100%; overflow: auto; background: var(--ce-black); color: var(--ce-white); }
+.landing-nav { display: flex; align-items: center; gap: 24px; max-width: 1320px; margin: auto; padding: 24px 40px; }
+.brand-lockup { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-size: 15px; font-weight: 600; line-height: .95; text-decoration: none; }
+.brand-lockup em { color: var(--ce-pink); font-style: normal; }
+.brand-mark { display: grid; place-items: center; width: 58px; height: 36px; flex: none; overflow: hidden; border: 0; border-radius: 0; background: transparent; color: var(--ce-black); }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand-mark svg { width: 18px; height: 18px; stroke-width: 1.5; }
+.auth-brand { align-self: flex-start; margin-bottom: 32px; font-size: 18px; }
+.landing-links { display: flex; gap: 24px; margin-inline: auto; }.landing-links a, .landing-login { color: var(--ce-mid); font-size: 13px; text-decoration: none; }.landing-links a:hover, .landing-login:hover { color: var(--ce-white); }
+.landing-actions, .hero-actions { display: flex; align-items: center; gap: 12px; }.landing-login, .landing-primary, .landing-quiet { border: 1px solid var(--ce-white); border-radius: 2px; background: transparent; color: var(--ce-white); box-shadow: none; }.landing-login { border-color: transparent; }
+.landing-primary { display: inline-flex; align-items: center; gap: 10px; background: var(--ce-pink); border-color: var(--ce-pink); color: var(--ce-black); }.landing-primary svg { width: 16px; height: 16px; }.landing-primary:hover { background: var(--ce-lime); border-color: var(--ce-lime); color: var(--ce-black); transform: translateY(-1px); }.landing-primary.large { min-height: 48px; padding: 12px 20px; }.landing-quiet { border-color: transparent; color: var(--ce-mid); }.landing-quiet:hover { background: var(--ce-grey); color: var(--ce-white); }
+.landing-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr); align-items: center; gap: 80px; max-width: 1320px; min-height: min(720px, calc(100dvh - 80px)); margin: auto; padding: 64px 40px 112px; }.hero-copy { max-width: 600px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--ce-muted); font-size: 12px; font-weight: 500; letter-spacing: .01em; }.eyebrow span { width: 24px; height: 1px; background: var(--ce-pink); }
+.hero-copy h1, .landing-concept h2, .landing-cta h2 { max-width: 720px; margin: 0; font-size: clamp(44px, 6vw, 84px); font-weight: 500; letter-spacing: -.04em; line-height: 1.02; }.hero-copy h1 em, .landing-concept h2 em, .landing-cta h2 em { color: var(--ce-pink); font-style: normal; }.hero-lede { max-width: 470px; margin: 24px 0 28px; color: var(--ce-mid); font-size: 17px; line-height: 1.55; }.hero-actions { flex-wrap: wrap; }
+.exhibition-preview { position: relative; min-height: 530px; border: 1px solid var(--ce-black); border-radius: 12px; background: var(--ce-black); box-shadow: 0 12px 28px #11111426; overflow: hidden; }.exhibition-preview::before { content: 'COLLECTION / 001'; position: absolute; top: 20px; left: 20px; color: var(--ce-lime); font: 11px/1 'IBM Plex Mono', monospace; }.exhibition-preview::after { content: ''; position: absolute; right: 24px; top: 22px; width: 80px; height: 1px; background: var(--ce-pink); box-shadow: 0 6px var(--ce-pink), 0 12px var(--ce-pink); }
+.preview-shelf { position: absolute; inset: 104px 40px 64px; border: 1px solid var(--ce-white); background: var(--ce-black-raised); transform: rotate(-3deg); }.shelf-label { position: absolute; top: 16px; left: 18px; color: var(--ce-mid); font: 11px/1 'IBM Plex Mono', monospace; }.preview-card { position: absolute; display: grid; gap: 20px; width: 160px; height: 220px; padding: 16px; border: 1px solid var(--ce-black); border-radius: 6px; color: var(--ce-black); box-shadow: 6px 6px 0 #0008; overflow: hidden; }.preview-card::before { content: ''; position: absolute; inset: 16px 16px auto; height: 100px; border: 1px solid var(--ce-black); background: var(--ce-blue); }.preview-card > * { position: relative; z-index: 1; }.preview-card span { color: var(--ce-black); font: 11px 'IBM Plex Mono', monospace; opacity: 1; }.preview-card strong { align-self: end; font-size: 24px; font-weight: 500; line-height: .98; }.card-one { top: 58px; left: 56px; background: var(--ce-pink); transform: rotate(-4deg); }.card-two { right: 48px; bottom: 30px; background: var(--ce-lime); transform: rotate(5deg); }
+.preview-note { position: absolute; z-index: 2; top: 52px; right: 32px; padding: 12px 16px; border: 1px solid var(--ce-black); border-radius: 4px; background: var(--ce-orange); box-shadow: 5px 5px 0 #0008; font-size: 14px; line-height: 1.05; transform: rotate(5deg); }.preview-note strong { font-size: 23px; }.preview-note span { color: var(--ce-black); font: 9px 'IBM Plex Mono', monospace; }.preview-object { position: absolute; right: 24px; bottom: 24px; width: 70px; height: 70px; border: 1px solid var(--ce-black); background: var(--ce-pink); transform: rotate(45deg); }.preview-caption { position: absolute; left: 28px; bottom: 24px; color: var(--ce-white); font: 11px/1.2 'IBM Plex Mono', monospace; }.preview-caption em { color: var(--ce-lime); font-style: normal; }
+.landing-capabilities, .landing-concept { max-width: 1320px; margin: auto; padding: 112px 40px; }.section-intro h2, .concept-copy h2 { margin: 0; font-size: clamp(36px, 5vw, 64px); font-weight: 500; letter-spacing: -.04em; line-height: 1.02; }.section-intro h2 em, .concept-copy h2 em { color: var(--ce-pink); font-style: normal; }
+.capability-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }.capability { min-height: 208px; padding: 24px; border: 1px solid var(--ce-black); border-radius: 8px; background: var(--ce-paper); }.capability:nth-child(2), .capability:nth-child(3), .capability:nth-child(4), .capability:nth-child(6) { color: var(--ce-black); }.capability:nth-child(2) { background: var(--ce-pink); }.capability:nth-child(3) { background: var(--ce-lime); }.capability:nth-child(4) { background: var(--ce-blue); }.capability:nth-child(6) { background: var(--ce-orange); }.capability:nth-child(7) { background: var(--ce-black); color: var(--ce-white); }.capability-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid currentColor; border-radius: 6px; background: transparent; }.capability-icon svg { width: 18px; height: 18px; }.capability h3 { margin: 40px 0 10px; font-size: 21px; font-weight: 500; }.capability p { color: inherit; opacity: 1; font-size: 14px; line-height: 1.45; }
+.landing-concept { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(0, 1fr); align-items: center; gap: 80px; }.concept-stage { position: relative; min-height: 360px; }.concept-board { position: absolute; inset: 24px 8% 24px 4%; border: 1px solid var(--ce-black); background: var(--ce-black); box-shadow: 8px 8px 0 var(--ce-pink); transform: rotate(-3deg); }.concept-stage-label { position: absolute; top: 20px; left: 20px; color: var(--ce-lime); font: 12px/1 'IBM Plex Mono', monospace; }.concept-stage-card { position: absolute; display: grid; align-content: end; width: 132px; height: 170px; padding: 12px; border: 1px solid var(--ce-black); border-radius: 4px; color: var(--ce-black); font: 11px/1.2 'IBM Plex Mono', monospace; }.concept-stage-card-one { left: 40px; top: 74px; background: var(--ce-pink); transform: rotate(-5deg); }.concept-stage-card-two { right: 44px; bottom: 30px; background: var(--ce-lime); transform: rotate(5deg); }.concept-stage-line { position: absolute; left: 42%; top: 40%; width: 30%; border-top: 1px solid var(--ce-orange); transform: rotate(18deg); }.concept-copy > p:not(.eyebrow) { max-width: 460px; margin: 20px 0 28px; color: var(--ce-muted); font-size: 17px; line-height: 1.55; }
+.landing-cta { max-width: 1320px; margin: auto; padding: 112px 40px 128px; border-top: 1px solid var(--ce-line); text-align: center; }.landing-cta .eyebrow { justify-content: center; }.landing-cta h2 { max-width: 800px; margin: auto; }.landing-cta .landing-primary { margin-top: 32px; }.landing-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1320px; margin: auto; padding: 24px 40px; border-top: 1px solid var(--ce-line); color: var(--ce-muted); font-size: 12px; }.brand-lockup.small { font-size: 12px; }.brand-lockup.small .brand-mark { width: 46px; height: 28px; }.brand-lockup.small .brand-mark svg { width: 14px; height: 14px; }
+
+/* Workspace elements. Header and body occupy separate layers so they never merge. */
+.app-shell[data-theme="vectorheart"] .element { isolation: isolate; overflow: visible; border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); box-shadow: 6px 6px 0 #0008; }.app-shell[data-theme="vectorheart"] .element.cards { background: var(--ce-paper); }.app-shell[data-theme="vectorheart"] .element.groups { background: #25252b; border-radius: 2px; }.app-shell[data-theme="vectorheart"] .element.shelves { background: #20252a; border-radius: 2px; }.app-shell[data-theme="vectorheart"] .element.notes { background: #30241d; border-inline-start: 4px solid var(--ce-orange); }
+.app-shell[data-theme="vectorheart"] .element, .app-shell[data-theme="vectorheart"] .element-top, .app-shell[data-theme="vectorheart"] .element-content, .app-shell[data-theme="vectorheart"] .menu-row, .app-shell[data-theme="vectorheart"] .user-nav-row, .app-shell[data-theme="vectorheart"] .collections-select, .app-shell[data-theme="vectorheart"] .confirm-dialog { clip-path: none; }
+.app-shell[data-theme="vectorheart"] .element-top { position: relative; z-index: 5; display: flex; flex: 0 0 44px; min-height: 44px; width: 100%; margin: 0; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-black); color: var(--ce-white); font-size: 14px; font-weight: 500; overflow: hidden; }.app-shell[data-theme="vectorheart"] .element.cards .element-top { background: var(--ce-black); }.app-shell[data-theme="vectorheart"] .element.groups .element-top { background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .element.shelves .element-top { background: var(--ce-lime); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .element.notes .element-top { background: var(--ce-orange); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .element-top::after { display: none; }.app-shell[data-theme="vectorheart"] .element-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.app-shell[data-theme="vectorheart"] .element-top > .fullscreen-toggle { z-index: 2; border-color: currentColor; background: transparent; color: currentColor; }
+.app-shell[data-theme="vectorheart"] .element-content { position: relative; z-index: 2; width: auto; min-width: 0; margin: 8px; padding: 10px 12px; border: 1px solid var(--ce-line); border-radius: 2px; background: var(--ce-black-raised); color: var(--ce-white); overflow: auto; }.app-shell[data-theme="vectorheart"] .element-content:hover:not(:disabled) { border-color: var(--ce-white); background: var(--ce-black-raised); }.app-shell[data-theme="vectorheart"] .element-content.natural-description { min-height: 36px; }.app-shell[data-theme="vectorheart"] .element-description { color: var(--ce-white); line-height: 1.45; }.app-shell[data-theme="vectorheart"] .description-ellipsis { background: var(--ce-black-raised); color: var(--ce-pink); }.app-shell[data-theme="vectorheart"] .element-photo-frame { position: relative; z-index: 3; margin: 8px 8px 0; border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-black-raised); box-shadow: none; }.app-shell[data-theme="vectorheart"] .element-photo-select { border-radius: 0; }.app-shell[data-theme="vectorheart"] .photo-pages { border-top: 1px solid var(--ce-white); background: var(--ce-grey); }
+.app-shell[data-theme="vectorheart"] .group-content, .app-shell[data-theme="vectorheart"] .shelf-content { z-index: 1; inset: 0; }.app-shell[data-theme="vectorheart"] .group-content { overflow: clip; }.app-shell[data-theme="vectorheart"] .shelf-content { overflow: visible; }.app-shell[data-theme="vectorheart"] .element.selected { z-index: 8; outline: 2px solid var(--ce-pink); outline-offset: 4px; box-shadow: 6px 6px 0 #ff167a66; }.app-shell[data-theme="vectorheart"] .resize-handle { border: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-pink); box-shadow: none; }.app-shell[data-theme="vectorheart"] .connection-layer path { stroke: var(--ce-pink); stroke-width: 2; }
+
+/* Panels, collections, editors and dialogs */
+.app-shell[data-theme="vectorheart"] .side-panel { z-index: 4; background: var(--ce-black-raised); border-color: var(--ce-white); box-shadow: 8px 0 0 #0008; }.app-shell[data-theme="vectorheart"] .user-panel { width: min(300px, 100%); }.app-shell[data-theme="vectorheart"] .collection-panel { width: min(360px, 100%); }.app-shell[data-theme="vectorheart"] .user-panel-head, .app-shell[data-theme="vectorheart"] .panel-head { padding-bottom: 16px; border-bottom: 1px solid var(--ce-white); }.app-shell[data-theme="vectorheart"] .user-mark { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .user-nav-row, .app-shell[data-theme="vectorheart"] .menu-row { min-height: 40px; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .user-nav-row:hover, .app-shell[data-theme="vectorheart"] .menu-row:hover { border-color: var(--ce-white); background: var(--ce-grey); }.app-shell[data-theme="vectorheart"] .user-nav-row[aria-current], .app-shell[data-theme="vectorheart"] .menu-row[aria-current] { border-color: var(--ce-pink); background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .panel, .app-shell[data-theme="vectorheart"] .relations, .app-shell[data-theme="vectorheart"] .menu-section { border-color: var(--ce-line); border-radius: 0; background: var(--ce-black-raised); }
+.app-shell[data-theme="vectorheart"] .menu-section { border: 0; padding: 0; overflow: visible; }.app-shell[data-theme="vectorheart"] .menu-section > summary.menu-row { display: flex; border: 1px solid var(--ce-white); border-radius: 0; clip-path: none; background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .menu-section[open] > summary.menu-row { border-color: var(--ce-pink); background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .menu-section > .menu-list { display: grid; gap: 4px; padding: 8px 0 0; }.app-shell[data-theme="vectorheart"] .menu-section > .menu-list .menu-row { border-color: var(--ce-line); background: var(--ce-black-raised); }.app-shell[data-theme="vectorheart"] .menu-section > .menu-list .menu-row:hover { border-color: var(--ce-pink); background: #54152f; }
+.app-shell[data-theme="vectorheart"] .collections-page, .app-shell[data-theme="vectorheart"] .preferences-page { background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .preferences-heading { padding-bottom: 16px; border-bottom: 1px solid var(--ce-white); background: transparent; }.app-shell[data-theme="vectorheart"] .preferences-heading h2 { color: var(--ce-white); font-size: clamp(32px, 5vw, 56px); font-weight: 500; }.app-shell[data-theme="vectorheart"] .collections-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }.app-shell[data-theme="vectorheart"] .collections-row { display: flex; min-height: 204px; flex-direction: column; padding: 0; border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); overflow: hidden; }.app-shell[data-theme="vectorheart"] .collections-row:nth-child(3n+1) { border-top: 4px solid var(--ce-pink); }.app-shell[data-theme="vectorheart"] .collections-row:nth-child(3n+2) { border-top: 4px solid var(--ce-lime); }.app-shell[data-theme="vectorheart"] .collections-row:nth-child(3n) { border-top: 4px solid var(--ce-orange); }.app-shell[data-theme="vectorheart"] .collections-select { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px; border: 0; border-radius: 0; background: transparent; color: var(--ce-white); text-align: start; font-size: 24px; font-weight: 500; }.app-shell[data-theme="vectorheart"] .collections-select:hover { background: var(--ce-grey); }.app-shell[data-theme="vectorheart"] .collection-state { width: 12px; height: 12px; border: 1px solid var(--ce-white); border-radius: 50%; background: transparent; }.app-shell[data-theme="vectorheart"] .collections-select[aria-current] .collection-state { background: var(--ce-pink); }.app-shell[data-theme="vectorheart"] .collections-row > .icon-button { width: 100%; height: 40px; border-top: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-grey); }.app-shell[data-theme="vectorheart"] .collection-form { padding: 20px; border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); }.app-shell[data-theme="vectorheart"] .item-list li { border-color: var(--ce-line); border-radius: 0; background: var(--ce-paper); }.app-shell[data-theme="vectorheart"] .confirm-dialog { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); box-shadow: var(--ce-shadow); clip-path: none; }.app-shell[data-theme="vectorheart"] .confirm-dialog::backdrop { background: #000c; }
+
+/* Keep disclosure rows in the same geometry as the other controls. */
+.app-shell[data-theme="vectorheart"] .menu-section > summary { clip-path: none; border-radius: 6px; }
+
+/* Fullscreen and account */
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .fullscreen-viewer::backdrop { background: #000e; }.app-shell[data-theme="vectorheart"] .viewer-card, .app-shell[data-theme="vectorheart"] .viewer-container { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: 8px 8px 0 #000; clip-path: none; }.app-shell[data-theme="vectorheart"] .viewer-tile.element { border-radius: 0; background: var(--ce-paper); }.app-shell[data-theme="vectorheart"] .viewer-group-heading.element-top { border-radius: 0; background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .viewer-notes li { border-color: var(--ce-line); border-radius: 0; background: var(--ce-black-raised); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .viewer-container .muted { color: var(--ce-mid); }
+.app-shell[data-theme="vectorheart"] .auth-page { display: block; height: 100%; min-height: 0; overflow: auto; padding: 32px 48px; background: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-page { background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-card, .app-shell[data-theme="vectorheart"] .profile-heading { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: none; }.app-shell[data-theme="vectorheart"] .auth-page .account-card { width: 100%; max-width: 440px; align-self: center; overflow: hidden; }.app-shell[data-theme="vectorheart"] .account-title { border-bottom: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .auth-page .account-title { margin: 0; background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-back { display: block; width: fit-content; min-height: 36px; margin: 16px 20px 12px; padding: 6px 10px; border: 1px solid var(--ce-white); border-radius: 0; background: transparent; color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-back:hover { background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-body { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body label { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body input, .app-shell[data-theme="vectorheart"] .account-body select, .app-shell[data-theme="vectorheart"] .account-body textarea { border-color: var(--ce-white); background: var(--ce-black-raised); color: var(--ce-white); border-radius: 0; }.app-shell[data-theme="vectorheart"] .account-body .muted { color: var(--ce-mid); }.app-shell[data-theme="vectorheart"] .profile-avatar { border-color: var(--ce-white); border-radius: 0; background: var(--ce-pink); }.app-shell[data-theme="vectorheart"] .profile-grid { grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; }.app-shell[data-theme="vectorheart"] .profile-grid .account-card:nth-child(2) { transform: none; border-top: 4px solid var(--ce-lime); }.app-shell[data-theme="vectorheart"] .auth-layout { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(320px, 440px); align-items: center; gap: 80px; width: min(100%, 1080px); min-height: 100%; margin: auto; }.app-shell[data-theme="vectorheart"] .auth-identity { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 48px 0; overflow: visible; }.app-shell[data-theme="vectorheart"] .auth-identity h2 { margin: 0 0 20px; color: var(--ce-white); font-size: clamp(40px, 5vw, 68px); font-weight: 500; letter-spacing: -.04em; line-height: 1; }.app-shell[data-theme="vectorheart"] .auth-identity h2 em { color: var(--ce-pink); font-style: normal; }.app-shell[data-theme="vectorheart"] .auth-identity > p:not(.eyebrow) { max-width: 380px; color: var(--ce-mid); font-size: 17px; line-height: 1.5; }.app-shell[data-theme="vectorheart"] .auth-art { position: relative; right: auto; bottom: auto; width: min(360px, 84%); height: 190px; margin-top: 48px; }.app-shell[data-theme="vectorheart"] .auth-art-card { position: absolute; width: 116px; height: 150px; border: 1px solid var(--ce-black); border-radius: 0; box-shadow: 6px 6px 0 #000; }.app-shell[data-theme="vectorheart"] .auth-art-card-one { left: 20px; bottom: 16px; background: var(--ce-pink); transform: rotate(-9deg); }.app-shell[data-theme="vectorheart"] .auth-art-card-two { left: 112px; bottom: 0; background: var(--ce-lime); transform: rotate(8deg); }.app-shell[data-theme="vectorheart"] .auth-art-object { position: absolute; right: 16px; bottom: 32px; width: 112px; height: 112px; border: 1px solid var(--ce-black); background: var(--ce-orange); transform: rotate(45deg); }.auth-error-backdrop { background: #000e; }.auth-error-dialog { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: 8px 8px 0 #000; }.auth-error-dialog p { color: var(--ce-mid); }
+.app-shell[data-theme="vectorheart"] .panel-scrim { border: 0; border-radius: 0; background: #11111466; box-shadow: none; clip-path: none; }
+.auth-error-dialog p { color: var(--ce-muted); }
+.auth-error-dialog .primary { border-color: var(--ce-pink); background: var(--ce-pink); color: var(--ce-black); }
+
+@media (max-width: 860px) { .landing-nav { padding-inline: 20px; }.landing-links { display: none; }.landing-hero, .landing-concept { grid-template-columns: 1fr; gap: 40px; padding-inline: 20px; }.exhibition-preview { min-height: 440px; }.capability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.workspace-grid.with-panel { grid-template-columns: minmax(0, 1fr); }.collection-panel { position: absolute; z-index: 5; inset: 0 0 0 auto; width: min(360px, 100%); }.auth-layout { grid-template-columns: 1fr; gap: 24px; min-height: auto !important; }.auth-identity { min-height: 0 !important; padding: 24px 0 !important; }.auth-art { opacity: .7; }.profile-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .landing-nav { padding: 16px; }.landing-actions .landing-login { display: none; }.landing-hero { padding: 40px 16px 64px; }.hero-copy h1 { font-size: 44px; }.exhibition-preview { min-height: 360px; }.preview-shelf { inset: 88px 20px 52px; }.preview-card { width: 120px; height: 170px; }.card-one { left: 28px; }.card-two { right: 24px; }.landing-capabilities, .landing-concept, .landing-cta { padding: 72px 16px; }.capability-grid { grid-template-columns: 1fr; }.landing-footer { align-items: flex-start; flex-direction: column; padding: 20px 16px; }.app-shell[data-theme="vectorheart"] .topbar { padding-inline: 12px; }.app-shell[data-theme="vectorheart"] .board-foot { padding-inline: 12px; }.app-shell[data-theme="vectorheart"] .auth-page { padding: 16px; }.app-shell[data-theme="vectorheart"] .auth-layout { gap: 16px; }.app-shell[data-theme="vectorheart"] .auth-identity { padding: 16px 0 !important; }.app-shell[data-theme="vectorheart"] .auth-identity h2 { font-size: 42px; }.app-shell[data-theme="vectorheart"] .auth-art { margin-top: 24px; transform: scale(.82); transform-origin: left top; } }
+
+/* Vectorheart geometry system. The content remains rectangular inside layered graphic edges. */
+.app-shell[data-theme="vectorheart"] .landing-primary,
+.app-shell[data-theme="vectorheart"] .landing-login,
+.app-shell[data-theme="vectorheart"] .primary,
+.app-shell[data-theme="vectorheart"] .account-back,
+.app-shell[data-theme="vectorheart"] .collections-select,
+.app-shell[data-theme="vectorheart"] .menu-row,
+.app-shell[data-theme="vectorheart"] .user-nav-row {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.app-shell[data-theme="vectorheart"] .landing-quiet { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+.app-shell[data-theme="vectorheart"] .landing-primary:hover,
+.app-shell[data-theme="vectorheart"] .menu-row:hover,
+.app-shell[data-theme="vectorheart"] .user-nav-row:hover { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+
+.app-shell[data-theme="vectorheart"] .topbar { position: relative; overflow: hidden; }
+.app-shell[data-theme="vectorheart"] .topbar::after {
+  content: '';
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  width: 124px;
+  height: 4px;
+  background: var(--ce-pink);
+  transform: skewX(-38deg);
+  transform-origin: right bottom;
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .element { position: absolute; }
+.app-shell[data-theme="vectorheart"] .element::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -1px;
+  border: 1px solid var(--ce-white);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .element::after {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  top: 12px;
+  right: -7px;
+  width: 30px;
+  height: 4px;
+  background: var(--ce-pink);
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .element.groups::before { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); border-color: var(--ce-pink); }
+.app-shell[data-theme="vectorheart"] .element.groups::after { background: var(--ce-lime); transform: rotate(-45deg); right: -7px; left: auto; top: 12px; }
+.app-shell[data-theme="vectorheart"] .element.shelves::before { clip-path: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); border-color: var(--ce-lime); }
+.app-shell[data-theme="vectorheart"] .element.shelves::after { background: var(--ce-blue); top: auto; right: 12px; bottom: -7px; transform: rotate(45deg); }
+.app-shell[data-theme="vectorheart"] .element.notes::before { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); border-color: var(--ce-orange); }
+.app-shell[data-theme="vectorheart"] .element.notes::after { background: var(--ce-orange); top: auto; right: 10px; bottom: -6px; transform: rotate(-45deg); }
+.app-shell[data-theme="vectorheart"] .element-top { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.app-shell[data-theme="vectorheart"] .element.groups .element-top { clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
+.app-shell[data-theme="vectorheart"] .element.shelves .element-top { clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.app-shell[data-theme="vectorheart"] .element.notes .element-top { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+
+.app-shell[data-theme="vectorheart"] .side-panel { position: relative; overflow: visible; }
+.app-shell[data-theme="vectorheart"] .user-panel { position: absolute; inset: 0 auto 0 0; z-index: 6; }
+.app-shell[data-theme="vectorheart"] .panel-scrim { position: absolute; z-index: 5; inset: 0; }
+
+/* The canvas uses a quiet plus-sign field instead of a technical grid. */
+.app-shell[data-theme="vectorheart"] .canvas {
+  background-color: var(--ce-black-raised);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 19v6M19 22h6' stroke='%236d6d74' stroke-width='1.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  background-size: 44px 44px;
+}
+
+/* Explicit hover colors override the legacy theme rules loaded earlier. */
+.app-shell[data-theme="vectorheart"] button:hover:not(:disabled):not(.panel-scrim),
+.app-shell[data-theme="vectorheart"] .menu-row:hover,
+.app-shell[data-theme="vectorheart"] .user-nav-row:hover,
+.app-shell[data-theme="vectorheart"] .collections-select:hover,
+.app-shell[data-theme="vectorheart"] .element-content:hover:not(:disabled) {
+  color: var(--ce-white);
+}
+.app-shell[data-theme="vectorheart"] .primary:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .landing-primary:hover,
+.app-shell[data-theme="vectorheart"] .menu-section[open] > summary.menu-row,
+.app-shell[data-theme="vectorheart"] .user-nav-row[aria-current],
+.app-shell[data-theme="vectorheart"] .menu-row[aria-current] {
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .element-top:hover { background: var(--ce-grey); color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] .element.groups .element-top:hover { background: var(--ce-pink); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .element.shelves .element-top:hover { background: var(--ce-lime); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .element.notes .element-top:hover { background: var(--ce-orange); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .element-top > .fullscreen-toggle:hover:not(:disabled) { color: currentColor; background: transparent; }
+.app-shell[data-theme="vectorheart"] .topbar .icon-button:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .topbar .avatar:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .topbar .management-toggle:hover:not(:disabled) { color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .account-back:hover:not(:disabled) { color: var(--ce-black); }
+
+/* Rectangular controls carry the same diagonal language in their resting state. */
+.app-shell[data-theme="vectorheart"] input,
+.app-shell[data-theme="vectorheart"] textarea,
+.app-shell[data-theme="vectorheart"] select,
+.app-shell[data-theme="vectorheart"] .element-content,
+.app-shell[data-theme="vectorheart"] .element-photo-frame,
+.app-shell[data-theme="vectorheart"] .panel,
+.app-shell[data-theme="vectorheart"] .relations,
+.app-shell[data-theme="vectorheart"] .menu-section,
+.app-shell[data-theme="vectorheart"] .preview-card,
+.app-shell[data-theme="vectorheart"] .preview-note,
+.app-shell[data-theme="vectorheart"] .concept-stage-card {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.app-shell[data-theme="vectorheart"] .element-content { border-radius: 0; }
+.app-shell[data-theme="vectorheart"] .account-body input,
+.app-shell[data-theme="vectorheart"] .account-body textarea,
+.app-shell[data-theme="vectorheart"] .account-body select { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.app-shell[data-theme="vectorheart"] .side-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 8px;
+  height: 96px;
+  background: var(--ce-pink);
+  clip-path: polygon(0 0, 100% 18px, 100% 100%, 0 calc(100% - 18px));
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .collection-panel::before { background: var(--ce-lime); right: auto; left: -8px; transform: scaleX(-1); }
+.app-shell[data-theme="vectorheart"] .panel-head,
+.app-shell[data-theme="vectorheart"] .user-panel-head { position: relative; }
+.app-shell[data-theme="vectorheart"] .panel-head::after,
+.app-shell[data-theme="vectorheart"] .user-panel-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 70%;
+  height: 4px;
+  background: var(--ce-pink);
+  transform: skewX(-32deg);
+  transform-origin: left bottom;
+  pointer-events: none;
+}
+
+.app-shell[data-theme="vectorheart"] .collections-row,
+.app-shell[data-theme="vectorheart"] .collection-form,
+.app-shell[data-theme="vectorheart"] .account-card,
+.app-shell[data-theme="vectorheart"] .profile-heading,
+.app-shell[data-theme="vectorheart"] .confirm-dialog {
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.app-shell[data-theme="vectorheart"] .collections-row {
+  position: relative;
+  align-items: stretch;
+}
+.app-shell[data-theme="vectorheart"] .collections-row::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 18px;
+  width: 38px;
+  height: 4px;
+  background: var(--ce-pink);
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .collections-row:nth-child(3n+2)::after { background: var(--ce-lime); }
+.app-shell[data-theme="vectorheart"] .collections-row:nth-child(3n)::after { background: var(--ce-orange); }
+.app-shell[data-theme="vectorheart"] .collections-select {
+  width: 100%;
+  align-self: stretch;
+}
+.app-shell[data-theme="vectorheart"] .collections-select[aria-current] {
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .collections-select[aria-current]:hover:not(:disabled) {
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+
+.app-shell[data-theme="vectorheart"] .account-title {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+.app-shell[data-theme="vectorheart"] .auth-page .account-card::before {
+  content: 'AUTH / 02';
+  position: absolute;
+  z-index: 4;
+  right: 20px;
+  top: 18px;
+  color: var(--ce-pink);
+  font: 10px/1 'IBM Plex Mono', monospace;
+  pointer-events: none;
+}
+.app-shell[data-theme="vectorheart"] .auth-page .account-card { position: relative; }
+.app-shell[data-theme="vectorheart"] .auth-page .account-body button { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+
+.app-shell[data-theme="vectorheart"] .viewer-card,
+.app-shell[data-theme="vectorheart"] .viewer-container { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
+
+.capability { position: relative; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+.capability::after { content: ''; position: absolute; right: 14px; bottom: 12px; width: 28px; height: 4px; background: var(--ce-black); transform: rotate(-45deg); pointer-events: none; }
+.capability:nth-child(7)::after { background: var(--ce-pink); }
+.preview-shelf { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+.concept-board { clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+
+/* Fullscreen uses normal document flow. The canvas elements are absolute-positioned,
+   so that rule must not leak into the viewer's cards and grid items. */
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .element {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-card-surface {
+  width: 100%;
+  min-height: 100%;
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-tile {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-tile .element-top {
+  flex: none;
+  min-height: 44px;
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-tile .element-content,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-card-description,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-notes li {
+  color: var(--ce-white);
+  background: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-heading h2,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-section h3,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-notes h3,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-description,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-card-description,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-card-description .element-description {
+  color: var(--ce-white);
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-group-heading,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-group-heading .viewer-group-button {
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-parents button,
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-section button:not(.viewer-group-button) {
+  color: var(--ce-white);
+  background: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-parents button:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .fullscreen-viewer .viewer-section button:not(.viewer-group-button):hover:not(:disabled) {
+  color: var(--ce-black);
+  background: var(--ce-pink);
+}
+
+/* Descriptions on the board remain readable against the dark Vectorheart canvas. */
+.app-shell[data-theme="vectorheart"] .element-content,
+.app-shell[data-theme="vectorheart"] .element-content .element-description {
+  color: var(--ce-white);
+  background-color: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] .element-content:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .element-content:hover:not(:disabled) .element-description {
+  color: var(--ce-white);
+  background-color: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] .element-content:hover:not(:disabled) {
+  border-color: var(--ce-line);
+  box-shadow: none;
+}
+.app-shell[data-theme="vectorheart"] .element.groups .element-content,
+.app-shell[data-theme="vectorheart"] .element.shelves .element-content {
+  color: var(--ce-white);
+  background-color: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] .element-content.card-description {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+.app-shell[data-theme="vectorheart"] .element-content.card-description::-webkit-scrollbar {
+  display: none;
+}
+.app-shell[data-theme="vectorheart"] .element-content.natural-description {
+  overflow: visible;
+}
+
+/* Keep form controls and utility controls inside the same dark Vectorheart ramp. */
+.app-shell[data-theme="vectorheart"] .collection-form input,
+.app-shell[data-theme="vectorheart"] .collection-form textarea,
+.app-shell[data-theme="vectorheart"] .side-panel input,
+.app-shell[data-theme="vectorheart"] .side-panel textarea,
+.app-shell[data-theme="vectorheart"] .side-panel select {
+  color: var(--ce-white);
+  border-color: var(--ce-white);
+  background: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] input[type="file"] {
+  color: var(--ce-white);
+  border-color: var(--ce-white);
+  background: var(--ce-black-raised);
+}
+.app-shell[data-theme="vectorheart"] input[type="file"]::file-selector-button {
+  margin: -2px 12px -2px -2px;
+  padding: 8px 12px;
+  border: 0;
+  border-inline-end: 1px solid var(--ce-white);
+  background: var(--ce-grey);
+  color: var(--ce-white);
+  font: inherit;
+  cursor: pointer;
+}
+.app-shell[data-theme="vectorheart"] input[type="file"]:hover::file-selector-button {
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .board-zoom button {
+  border-color: var(--ce-white);
+  background: var(--ce-black-raised);
+  color: var(--ce-white);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+.app-shell[data-theme="vectorheart"] .board-zoom button:hover:not(:disabled) {
+  border-color: var(--ce-pink);
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .board-zoom button:disabled {
+  color: var(--ce-mid);
+  border-color: var(--ce-mid);
+  background: var(--ce-grey);
+}
+.app-shell[data-theme="vectorheart"] .board-zoom output {
+  color: var(--ce-white);
+}
+
+/* The element menu has one resting surface in every state. */
+.app-shell[data-theme="vectorheart"] .menu-section > summary.menu-row,
+.app-shell[data-theme="vectorheart"] .menu-section > summary.menu-row:hover:not(:disabled) {
+  border-color: var(--ce-white);
+  background: var(--ce-black-raised);
+  color: var(--ce-white);
+}
+.app-shell[data-theme="vectorheart"] .menu-section[open] > summary.menu-row,
+.app-shell[data-theme="vectorheart"] .menu-section[open] > summary.menu-row:hover:not(:disabled) {
+  border-color: var(--ce-pink);
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+
+@media (max-width: 640px) {
+  .app-shell[data-theme="vectorheart"] .collections-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Both panel triggers share one square Vectorheart control frame. */
+.app-shell[data-theme="vectorheart"] .user-menu-toggle,
+.app-shell[data-theme="vectorheart"] .management-toggle {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ce-white);
+  border-radius: 0;
+  background: var(--ce-black-raised);
+  color: var(--ce-white);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.app-shell[data-theme="vectorheart"] .user-menu-toggle:hover:not(:disabled),
+.app-shell[data-theme="vectorheart"] .management-toggle:hover:not(:disabled) {
+  border-color: var(--ce-pink);
+  background: var(--ce-pink);
+  color: var(--ce-black);
+}
+.app-shell[data-theme="vectorheart"] .user-menu-toggle svg,
+.app-shell[data-theme="vectorheart"] .management-toggle svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.75;
+}
