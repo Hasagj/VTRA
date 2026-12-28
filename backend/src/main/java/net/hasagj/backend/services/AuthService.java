@@ -1,7 +1,9 @@
 package net.hasagj.backend.services;
 
 import net.hasagj.backend.dto.AuthDto;
+import net.hasagj.backend.dto.PendingRegistration;
 import net.hasagj.backend.dto.UserDto;
+import net.hasagj.backend.exceptions.user.UserAlreadyExistsException;
 import net.hasagj.backend.exceptions.user.UserNotFoundException;
 import net.hasagj.backend.models.User;
 import net.hasagj.backend.repositories.UserRepository;
@@ -17,24 +19,47 @@ public class AuthService {
     private final UserService userService;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+    private final RegistrationRedisService registrationService;
 
     public AuthService(
             UserRepository userRepository,
             UserService userService,
             JwtService jwtService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, EmailService emailService, RegistrationRedisService registrationService) {
         this.userRepository = userRepository;
         this.userService = userService;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
+        this.registrationService = registrationService;
+    }
+
+    @Transactional(readOnly = true)
+    public void initiateRegistration(UserDto.CreateRequest createRequest) {
+        if (userRepository.existsByUsername(createRequest.username())) {
+            throw new UserAlreadyExistsException("Username must be unique");
+        }
+        if (userRepository.existsByEmail(createRequest.email())) {
+            throw new UserAlreadyExistsException("This email is already in use");
+        }
+        String verificationCode = registrationService.savePendingRegistration(createRequest);
+        emailService.sendVerificationCode(createRequest.email(), verificationCode);
     }
 
     @Transactional
-    public AuthDto.TokenResponse register(UserDto.CreateRequest createRequest) {
-        UserDto.SimpleResponse userData = userService.create(createRequest);
+    public AuthDto.TokenResponse register(AuthDto.VerifyRegistrationRequest registrationRequest) {
+        PendingRegistration pendingRegistration =
+                registrationService.verifyAndConsume(registrationRequest.email(), registrationRequest.code());
+        UserDto.SimpleResponse userData = userService.createFromPending(pendingRegistration);
         String accessToken = jwtService.generateAccessToken(userData.id(), userData.username());
         String refreshToken = jwtService.generateRefreshToken(userData.id(), userData.username());
         return new AuthDto.TokenResponse(accessToken, refreshToken);
+    }
+
+    public void resendVerificationCode(AuthDto.ResendCodeRequest resendCodeRequest) {
+        String verificationCode = registrationService.regenerateCode(resendCodeRequest.email());
+        emailService.sendVerificationCode(resendCodeRequest.email(), verificationCode);
     }
 
     @Transactional

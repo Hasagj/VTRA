@@ -1,5 +1,6 @@
 package net.hasagj.backend.services;
 
+import net.hasagj.backend.dto.PendingRegistration;
 import net.hasagj.backend.dto.PhotoDto;
 import net.hasagj.backend.dto.UserDto;
 import net.hasagj.backend.exceptions.photo.PhotoNotFoundException;
@@ -23,6 +24,7 @@ public class UserService {
     private final PhotoRepository photoRepository;
     private final PasswordEncoder passwordEncoder;
 
+
     public UserService(
             UserRepository userRepository, PhotoRepository photoRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -30,19 +32,29 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+//    @Transactional
+//    public UserDto.SimpleResponse create(UserDto.CreateRequest createRequest) {
+//        if (userRepository.existsByUsername(createRequest.username())) {
+//            throw new UserAlreadyExistsException("Username must be unique");
+//        }
+//        if (userRepository.existsByEmail(createRequest.email())) {
+//            throw new UserAlreadyExistsException("This email is already in use");
+//        }
+//        User user = new User(
+//                createRequest.username(),
+//                createRequest.displayName(),
+//                createRequest.email(),
+//                passwordEncoder.encode(createRequest.rawPassword()));
+//        return UserDto.SimpleResponse.from(userRepository.save(user));
+//    }
+
     @Transactional
-    public UserDto.SimpleResponse create(UserDto.CreateRequest createRequest) {
-        if (userRepository.existsByUsername(createRequest.username())) {
-            throw new UserAlreadyExistsException("Username must be unique");
-        }
-        if (userRepository.existsByEmail(createRequest.email())) {
-            throw new UserAlreadyExistsException("This email is already in use");
-        }
+    public UserDto.SimpleResponse createFromPending(PendingRegistration pendingRegistration) {
         User user = new User(
-                createRequest.username(),
-                createRequest.displayName(),
-                createRequest.email(),
-                passwordEncoder.encode(createRequest.rawPassword()));
+                pendingRegistration.username(),
+                pendingRegistration.displayName(),
+                pendingRegistration.email(),
+                pendingRegistration.passwordHash());
         return UserDto.SimpleResponse.from(userRepository.save(user));
     }
 
