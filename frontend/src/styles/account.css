@@ -76,24 +76,3 @@
   align-items: start;
   gap: 16px;
 }
-
-.auth-error-backdrop {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: #111b;
-}
-.auth-error-dialog {
-  width: min(100%, 420px);
-  padding: 20px;
-  border: 1px solid #111;
-  background: #fff;
-  color: #111;
-  box-shadow: 8px 8px 0 #111;
-}
-.auth-error-dialog h2 { margin: 0 0 12px; font-size: 20px; }
-.auth-error-dialog p { margin: 0 0 20px; color: #30363d; line-height: 1.45; }
-.auth-error-dialog .primary { color: #111; background: #ffd600; border-color: #111; }

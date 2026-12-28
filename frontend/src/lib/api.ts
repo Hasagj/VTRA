@@ -10,6 +10,7 @@ class ApiError extends Error {
 }
 
 const authErrorPrefix = 'AUTH_ERROR:'
+const registrationConfirmationPath = '/auth/register/confirm'
 
 async function send(
   path: string,
@@ -38,6 +39,9 @@ async function checkResponse(response: Response, method: string, path: string) {
   if (!response.ok) {
     const error = await response.json().catch(() => null)
     const message = typeof error?.message === 'string' ? error.message : response.statusText
+    if (path === registrationConfirmationPath && response.status === 400 && message === 'Invalid verification code') {
+      throw new ApiError(response.status, 'Неверный код подтверждения. Проверьте код из письма и попробуйте снова.')
+    }
     if (response.status === 401) {
       const authMessage = path.startsWith('/auth/')
         ? 'Неверный логин или пароль.'
@@ -109,6 +113,15 @@ async function authenticate(path: string, body: object) {
   return readJson<AuthTokens>(await send(path, 'POST', body, 'application/json'), 'POST', path)
 }
 
+async function unauthenticated<T>(path: string, body: object) {
+  const response = await send(path, 'POST', body, 'application/json')
+  if (response.status === 202) {
+    await checkResponse(response, 'POST', path)
+    return undefined as T
+  }
+  return readJson<T>(response, 'POST', path)
+}
+
 async function listAll<T>(path: string): Promise<T[]> {
   const items: T[] = []
   for (let page = 0; ; page += 1) {
@@ -163,10 +176,30 @@ async function releaseCollectionRelations(collectionId: number) {
 
 export const api = {
   login: (login: string, password: string) => authenticate('/auth/login', { login, password }),
-  register: (body: Registration) => authenticate('/auth/register', body),
+  register: (body: Registration) => unauthenticated<void>('/auth/register', body),
+  confirmRegistration: (email: string, code: string) =>
+    unauthenticated<AuthTokens>(registrationConfirmationPath, { email, code }),
+  resendRegistrationCode: (email: string) =>
+    unauthenticated<void>('/auth/register/resend', { email }),
   profile: () => request<UserProfile>(profile),
   updateProfile: (body: Partial<Registration>) => request<ProfileFields & { id: number }>(profile, 'PATCH', body),
-  deleteProfile: () => request<unknown>(profile, 'DELETE'),
+  deleteProfile: async () => {
+    const ownedCollections = await listAll<Collection>(collections)
+    for (const collection of ownedCollections) {
+      await api.deleteCollection(collection.id)
+    }
+
+    const userPhotos = await listAll<Photo>(photos)
+    const currentProfile = await api.profile()
+    if (currentProfile.profileImage) {
+      await api.avatar(currentProfile.profileImage.id, 'DELETE')
+    }
+    for (const photo of userPhotos) {
+      await api.deletePhoto(photo.id)
+    }
+
+    return request<unknown>(profile, 'DELETE')
+  },
   avatar: (photoId: number, method: 'POST' | 'DELETE') => request<Photo>(`${profile}/avatar/${photoId}`, method),
   collections: () => listAll<Collection>(collections),
   collection: (id: number) => request<CollectionDetail>(within(id)),

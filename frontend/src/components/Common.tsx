@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { clearAuthIssue, useAuthIssue } from '../lib/session'
@@ -9,13 +10,44 @@ export function ErrorMessage({ message }: { message: string }) {
 export function AuthErrorDialog() {
   const message = useAuthIssue()
   if (!message) return null
-  return <div className="auth-error-backdrop" role="presentation">
-    <section className="auth-error-dialog" role="alertdialog" aria-modal="true" aria-labelledby="auth-error-title">
-      <h2 id="auth-error-title">Не удалось выполнить вход</h2>
-      <p>{message}</p>
-      <button className="primary" type="button" onClick={clearAuthIssue}>Понятно</button>
-    </section>
-  </div>
+  return <ActionDialog title="Ошибка авторизации" dismissLabel="Понятно" onDismiss={clearAuthIssue}>
+    {message}
+  </ActionDialog>
+}
+
+export function ActionDialog({ title, children, onDismiss, onConfirm, confirmLabel = 'Удалить', dismissLabel = 'Отмена' }: {
+  title: string
+  children: ReactNode
+  onDismiss: () => void
+  onConfirm?: () => void
+  confirmLabel?: string
+  dismissLabel?: string
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const dismiss = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
+  const descriptionId = useId()
+
+  useEffect(() => {
+    const node = dialog.current
+    if (!node) return
+    node.showModal()
+    dismiss.current?.focus()
+    return () => node.close()
+  }, [])
+
+  return <dialog ref={dialog} className="confirm-dialog" role="alertdialog"
+    aria-labelledby={titleId} aria-describedby={descriptionId}
+    onCancel={(event) => { event.preventDefault(); onDismiss() }}>
+    <h2 id={titleId}>{title}</h2>
+    <p id={descriptionId}>{children}</p>
+    <div className="row">
+      <button ref={dismiss} type="button" className={onConfirm ? undefined : 'primary'} onClick={onDismiss}>
+        {dismissLabel}
+      </button>
+      {onConfirm && <button type="button" className="danger" onClick={onConfirm}>{confirmLabel}</button>}
+    </div>
+  </dialog>
 }
 
 export function Panel({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {

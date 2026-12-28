@@ -96,10 +96,22 @@ body { margin: 0; background: var(--ce-black); color: var(--ce-white); }
 
 /* Fullscreen and account */
 .app-shell[data-theme="vectorheart"] .fullscreen-viewer { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .fullscreen-viewer::backdrop { background: #000e; }.app-shell[data-theme="vectorheart"] .viewer-card, .app-shell[data-theme="vectorheart"] .viewer-container { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: 8px 8px 0 #000; clip-path: none; }.app-shell[data-theme="vectorheart"] .viewer-tile.element { border-radius: 0; background: var(--ce-paper); }.app-shell[data-theme="vectorheart"] .viewer-group-heading.element-top { border-radius: 0; background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .viewer-notes li { border-color: var(--ce-line); border-radius: 0; background: var(--ce-black-raised); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .viewer-container .muted { color: var(--ce-mid); }
-.app-shell[data-theme="vectorheart"] .auth-page { display: block; height: 100%; min-height: 0; overflow: auto; padding: 32px 48px; background: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-page { background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-card, .app-shell[data-theme="vectorheart"] .profile-heading { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: none; }.app-shell[data-theme="vectorheart"] .auth-page .account-card { width: 100%; max-width: 440px; align-self: center; overflow: hidden; }.app-shell[data-theme="vectorheart"] .account-title { border-bottom: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .auth-page .account-title { margin: 0; background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-back { display: block; width: fit-content; min-height: 36px; margin: 16px 20px 12px; padding: 6px 10px; border: 1px solid var(--ce-white); border-radius: 0; background: transparent; color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-back:hover { background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-body { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body label { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body input, .app-shell[data-theme="vectorheart"] .account-body select, .app-shell[data-theme="vectorheart"] .account-body textarea { border-color: var(--ce-white); background: var(--ce-black-raised); color: var(--ce-white); border-radius: 0; }.app-shell[data-theme="vectorheart"] .account-body .muted { color: var(--ce-mid); }.app-shell[data-theme="vectorheart"] .profile-avatar { border-color: var(--ce-white); border-radius: 0; background: var(--ce-pink); }.app-shell[data-theme="vectorheart"] .profile-grid { grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; }.app-shell[data-theme="vectorheart"] .profile-grid .account-card:nth-child(2) { transform: none; border-top: 4px solid var(--ce-lime); }.app-shell[data-theme="vectorheart"] .auth-layout { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(320px, 440px); align-items: center; gap: 80px; width: min(100%, 1080px); min-height: 100%; margin: auto; }.app-shell[data-theme="vectorheart"] .auth-identity { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 48px 0; overflow: visible; }.app-shell[data-theme="vectorheart"] .auth-identity h2 { margin: 0 0 20px; color: var(--ce-white); font-size: clamp(40px, 5vw, 68px); font-weight: 500; letter-spacing: -.04em; line-height: 1; }.app-shell[data-theme="vectorheart"] .auth-identity h2 em { color: var(--ce-pink); font-style: normal; }.app-shell[data-theme="vectorheart"] .auth-identity > p:not(.eyebrow) { max-width: 380px; color: var(--ce-mid); font-size: 17px; line-height: 1.5; }.app-shell[data-theme="vectorheart"] .auth-art { position: relative; right: auto; bottom: auto; width: min(360px, 84%); height: 190px; margin-top: 48px; }.app-shell[data-theme="vectorheart"] .auth-art-card { position: absolute; width: 116px; height: 150px; border: 1px solid var(--ce-black); border-radius: 0; box-shadow: 6px 6px 0 #000; }.app-shell[data-theme="vectorheart"] .auth-art-card-one { left: 20px; bottom: 16px; background: var(--ce-pink); transform: rotate(-9deg); }.app-shell[data-theme="vectorheart"] .auth-art-card-two { left: 112px; bottom: 0; background: var(--ce-lime); transform: rotate(8deg); }.app-shell[data-theme="vectorheart"] .auth-art-object { position: absolute; right: 16px; bottom: 32px; width: 112px; height: 112px; border: 1px solid var(--ce-black); background: var(--ce-orange); transform: rotate(45deg); }.auth-error-backdrop { background: #000e; }.auth-error-dialog { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: 8px 8px 0 #000; }.auth-error-dialog p { color: var(--ce-mid); }
+.app-shell[data-theme="vectorheart"] .auth-page { display: block; height: 100%; min-height: 0; overflow: auto; padding: 32px 48px; background: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-page { background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-card, .app-shell[data-theme="vectorheart"] .profile-heading { border: 1px solid var(--ce-white); border-radius: 2px; background: var(--ce-paper); color: var(--ce-white); box-shadow: none; }.app-shell[data-theme="vectorheart"] .auth-page .account-card { width: 100%; max-width: 440px; align-self: center; overflow: hidden; }.app-shell[data-theme="vectorheart"] .account-title { border-bottom: 1px solid var(--ce-white); border-radius: 0; background: var(--ce-black); color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .auth-page .account-title { margin: 0; background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-back { display: block; width: fit-content; min-height: 36px; margin: 16px 20px 12px; padding: 6px 10px; border: 1px solid var(--ce-white); border-radius: 0; background: transparent; color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-back:hover { background: var(--ce-pink); color: var(--ce-black); }.app-shell[data-theme="vectorheart"] .account-body { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body label { color: var(--ce-white); }.app-shell[data-theme="vectorheart"] .account-body input, .app-shell[data-theme="vectorheart"] .account-body select, .app-shell[data-theme="vectorheart"] .account-body textarea { border-color: var(--ce-white); background: var(--ce-black-raised); color: var(--ce-white); border-radius: 0; }.app-shell[data-theme="vectorheart"] .account-body .muted { color: var(--ce-mid); }.app-shell[data-theme="vectorheart"] .profile-avatar { border-color: var(--ce-white); border-radius: 0; background: var(--ce-pink); }.app-shell[data-theme="vectorheart"] .profile-grid { grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; }.app-shell[data-theme="vectorheart"] .profile-grid .account-card:nth-child(2) { transform: none; border-top: 4px solid var(--ce-lime); }.app-shell[data-theme="vectorheart"] .auth-layout { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(320px, 440px); align-items: center; gap: 80px; width: min(100%, 1080px); min-height: 100%; margin: auto; }.app-shell[data-theme="vectorheart"] .auth-identity { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 48px 0; overflow: visible; }.app-shell[data-theme="vectorheart"] .auth-identity h2 { margin: 0 0 20px; color: var(--ce-white); font-size: clamp(40px, 5vw, 68px); font-weight: 500; letter-spacing: -.04em; line-height: 1; }.app-shell[data-theme="vectorheart"] .auth-identity h2 em { color: var(--ce-pink); font-style: normal; }.app-shell[data-theme="vectorheart"] .auth-identity > p:not(.eyebrow) { max-width: 380px; color: var(--ce-mid); font-size: 17px; line-height: 1.5; }.app-shell[data-theme="vectorheart"] .auth-art { position: relative; right: auto; bottom: auto; width: min(360px, 84%); height: 190px; margin-top: 48px; }.app-shell[data-theme="vectorheart"] .auth-art-card { position: absolute; width: 116px; height: 150px; border: 1px solid var(--ce-black); border-radius: 0; box-shadow: 6px 6px 0 #000; }.app-shell[data-theme="vectorheart"] .auth-art-card-one { left: 20px; bottom: 16px; background: var(--ce-pink); transform: rotate(-9deg); }.app-shell[data-theme="vectorheart"] .auth-art-card-two { left: 112px; bottom: 0; background: var(--ce-lime); transform: rotate(8deg); }.app-shell[data-theme="vectorheart"] .auth-art-object { position: absolute; right: 16px; bottom: 32px; width: 112px; height: 112px; border: 1px solid var(--ce-black); background: var(--ce-orange); transform: rotate(45deg); }
 .app-shell[data-theme="vectorheart"] .panel-scrim { border: 0; border-radius: 0; background: #11111466; box-shadow: none; clip-path: none; }
-.auth-error-dialog p { color: var(--ce-muted); }
-.auth-error-dialog .primary { border-color: var(--ce-pink); background: var(--ce-pink); color: var(--ce-black); }
+.app-shell[data-theme="vectorheart"] .confirm-dialog {
+  border-top: 4px solid var(--ce-pink);
+  color: var(--ce-white);
+}
+.app-shell[data-theme="vectorheart"] .confirm-dialog h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.app-shell[data-theme="vectorheart"] .confirm-dialog p {
+  line-height: 1.5;
+}
+.app-shell[data-theme="vectorheart"] .confirm-dialog button.danger {
+  border-color: currentColor;
+}
 
 @media (max-width: 860px) { .landing-nav { padding-inline: 20px; }.landing-links { display: none; }.landing-hero, .landing-concept { grid-template-columns: 1fr; gap: 40px; padding-inline: 20px; }.exhibition-preview { min-height: 440px; }.capability-grid, .elements-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.workspace-grid.with-panel { grid-template-columns: minmax(0, 1fr); }.collection-panel { position: absolute; z-index: 5; inset: 0 0 0 auto; width: min(360px, 100%); }.auth-layout { grid-template-columns: 1fr; gap: 24px; min-height: auto !important; }.auth-identity { min-height: 0 !important; padding: 24px 0 !important; }.auth-art { opacity: .7; }.profile-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .landing-nav { padding: 16px; }.landing-actions .landing-login { display: none; }.landing-hero { padding: 40px 16px 64px; }.hero-copy h1 { font-size: 44px; }.exhibition-preview { min-height: 360px; }.preview-shelf { inset: 88px 20px 52px; }.preview-card { width: 120px; height: 170px; }.card-one { left: 28px; }.card-two { right: 24px; }.landing-capabilities, .landing-concept, .landing-elements, .landing-cta { padding: 72px 16px; }.capability-grid, .elements-grid { grid-template-columns: 1fr; }.free-layout { grid-template-columns: 1fr; }.landing-footer { align-items: flex-start; flex-direction: column; padding: 20px 16px; }.app-shell[data-theme="vectorheart"] .topbar { padding-inline: 12px; }.app-shell[data-theme="vectorheart"] .board-foot { padding-inline: 12px; }.app-shell[data-theme="vectorheart"] .auth-page { padding: 16px; }.app-shell[data-theme="vectorheart"] .auth-layout { gap: 16px; }.app-shell[data-theme="vectorheart"] .auth-identity { padding: 16px 0 !important; }.app-shell[data-theme="vectorheart"] .auth-identity h2 { font-size: 42px; }.app-shell[data-theme="vectorheart"] .auth-art { margin-top: 24px; transform: scale(.82); transform-origin: left top; } }
@@ -234,6 +246,11 @@ body { margin: 0; background: var(--ce-black); color: var(--ce-white); }
 .app-shell[data-theme="vectorheart"] .panel-head,
 .app-shell[data-theme="vectorheart"] .user-panel-head { position: relative; }
 .app-shell[data-theme="vectorheart"] .panel-head h3 { color: var(--ce-white); }
+.app-shell[data-theme="vectorheart"] .verification-copy { color: var(--ce-mid); line-height: 1.5; }
+.app-shell[data-theme="vectorheart"] .verification-copy strong { color: var(--ce-white); font-weight: 500; overflow-wrap: anywhere; }
+.app-shell[data-theme="vectorheart"] .verification-art { display: grid; align-content: end; gap: 8px; width: min(360px, 84%); height: 190px; padding: 20px; border: 1px solid var(--ce-white); background: var(--ce-black-raised); color: var(--ce-pink); clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.app-shell[data-theme="vectorheart"] .verification-art span { font: 500 clamp(52px, 8vw, 88px)/.8 'IBM Plex Mono', monospace; letter-spacing: .04em; }
+.app-shell[data-theme="vectorheart"] .verification-art small { color: var(--ce-mid); font: 11px/1 'IBM Plex Mono', monospace; letter-spacing: .08em; }
 .app-shell[data-theme="vectorheart"] .relations h3,
 .app-shell[data-theme="vectorheart"] .relations .item-list,
 .app-shell[data-theme="vectorheart"] .relations .item-list li,
@@ -306,6 +323,46 @@ body { margin: 0; background: var(--ce-black); color: var(--ce-white); }
 }
 .app-shell[data-theme="vectorheart"] .auth-page .account-card { position: relative; }
 .app-shell[data-theme="vectorheart"] .auth-page .account-body button { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.password-field {
+  display: grid;
+  gap: 4px;
+}
+.password-input {
+  position: relative;
+}
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > input {
+  min-height: 44px;
+  padding-inline-end: 52px;
+}
+.password-input > input::-ms-reveal {
+  display: none;
+}
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > .password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ce-mid);
+  clip-path: none;
+}
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > .password-toggle:hover,
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > .password-toggle:focus-visible {
+  background: transparent;
+  color: var(--ce-white);
+}
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > .password-toggle:active {
+  background: transparent;
+  color: var(--ce-white);
+  transform: none;
+}
+.app-shell[data-theme="vectorheart"] .auth-page .password-input > .password-toggle:focus-visible {
+  outline-offset: -4px;
+}
 
 .app-shell[data-theme="vectorheart"] .viewer-card,
 .app-shell[data-theme="vectorheart"] .viewer-container { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }

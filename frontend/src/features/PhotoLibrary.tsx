@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { ErrorMessage, formData } from '../components/Common'
+import { ActionDialog, ErrorMessage, formData } from '../components/Common'
 import { api } from '../lib/api'
 import { useLoad } from '../lib/state'
 import type { Run } from '../lib/state'
@@ -115,6 +115,7 @@ export function PhotoLibrary({ run, busy, version }: {
   const result = useLoad(api.photos, version)
   const profile = useLoad(api.profile, version)
   const [selected, setSelected] = useState<number>()
+  const [deleting, setDeleting] = useState<Photo>()
   const [uploadVersion, setUploadVersion] = useState(0)
   return <>
     <PhotoUpload key={uploadVersion} busy={busy} upload={(file) => run(async () => {
@@ -131,17 +132,23 @@ export function PhotoLibrary({ run, busy, version }: {
           onClick={() => setSelected(photo.id === selected ? undefined : photo.id)}>{photoName(photo)}</button>
         {photo.id === selected && <div className="stack">
           <PhotoInfo photo={photo} version={version} />
-          <button className="danger" disabled={busy} onClick={() => {
-            if (window.confirm(`Удалить фото «${photoName(photo)}»?`)) void run(async () => {
-              if (profile.data?.profileImage?.id === photo.id) {
-                await api.avatar(photo.id, 'DELETE')
-              }
-              await api.deletePhoto(photo.id)
-              setSelected(undefined)
-            })
-          }}>Удалить фото</button>
+          <button className="danger" disabled={busy} onClick={() => setDeleting(photo)}>Удалить фото</button>
         </div>}
       </li>)}
     </ul>
+    {deleting && <ActionDialog title="Удалить фото?" onDismiss={() => setDeleting(undefined)}
+      onConfirm={() => {
+        const { id } = deleting
+        setDeleting(undefined)
+        void run(async () => {
+          if (profile.data?.profileImage?.id === id) {
+            await api.avatar(id, 'DELETE')
+          }
+          await api.deletePhoto(id)
+          setSelected(undefined)
+        })
+      }}>
+      «{photoName(deleting)}» будет удалено из библиотеки.
+    </ActionDialog>}
   </>
 }

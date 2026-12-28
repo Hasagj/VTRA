@@ -3,7 +3,7 @@ import { Menu, PanelRight } from 'lucide-react'
 import { UserPanel } from '../features/UserPanel'
 import { CollectionsPage } from '../features/CollectionsPage'
 import { Workspace } from '../features/Workspace'
-import { AuthPage, ProfilePage } from '../features/AccountPage'
+import { AuthPage, ProfilePage, VerifyRegistrationPage } from '../features/AccountPage'
 import { LandingPage } from '../features/LandingPage'
 import { setSession, useSession } from '../lib/session'
 import { AuthErrorDialog } from '../components/Common'
@@ -17,14 +17,21 @@ export type Theme = 'chrome' | 'vectorheart' | 'dorfic' | 'aero'
 
 export function App() {
   const session = useSession()
-  const [publicPage, setPublicPage] = useState<'landing' | 'login' | 'register'>('landing')
-  return <>
-    {session ? <SignedInApp /> : <div className="app-shell" data-theme="vectorheart" data-theme-ready>
-      {publicPage === 'landing' && <LandingPage onLogin={() => setPublicPage('login')} onRegister={() => setPublicPage('register')} />}
-      {publicPage !== 'landing' && <AuthPage initialRegistering={publicPage === 'register'} onBack={() => setPublicPage('landing')} />}
-    </div>}
+  return session ? <SignedInApp /> : <SignedOutApp />
+}
+
+function SignedOutApp() {
+  const [publicPage, setPublicPage] = useState<'landing' | 'login' | 'register' | 'verify'>('landing')
+  const [pendingEmail, setPendingEmail] = useState('')
+  return <div className="app-shell" data-theme="vectorheart" data-theme-ready>
+    {publicPage === 'landing' && <LandingPage onLogin={() => setPublicPage('login')} onRegister={() => setPublicPage('register')} />}
+    {publicPage === 'verify' ? <VerifyRegistrationPage email={pendingEmail}
+      onBack={() => setPublicPage('register')} onVerified={setSession} />
+      : publicPage !== 'landing' && <AuthPage initialRegistering={publicPage === 'register'}
+        onBack={() => setPublicPage('landing')}
+        onRegistered={(email) => { setPendingEmail(email); setPublicPage('verify') }} />}
     <AuthErrorDialog />
-  </>
+  </div>
 }
 function SignedInApp() {
   const [collection, setCollection] = useState<Collection>()
@@ -80,5 +87,6 @@ function SignedInApp() {
         profileImage={profile.data?.profileImage} displayName={profile.data?.displayName}
         close={() => setUserOpen(false)} />}
     </main>
+    <AuthErrorDialog />
   </div>
 }

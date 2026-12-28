@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { ErrorMessage, formData, text } from '../components/Common'
+import { ActionDialog, ErrorMessage, formData, text } from '../components/Common'
 import { api } from '../lib/api'
 import { useActions, useLoad } from '../lib/state'
 import type { Collection, CollectionDetail } from '../types/api'
@@ -56,39 +56,16 @@ export function CollectionsPage({ current, choose, onDeleted }: {
         <button type="button" disabled={actions.busy} onClick={() => setEditing(undefined)}>Отмена</button>
       </div>
     </form>}
-    {deleting && <DeleteCollection collection={deleting} busy={actions.busy}
-      close={() => setDeleting(undefined)} confirm={() => {
+    {deleting && <ActionDialog title="Вы точно хотите удалить коллекцию?"
+      confirmLabel="Да" dismissLabel="Нет" onDismiss={() => setDeleting(undefined)} onConfirm={() => {
         const { id } = deleting
         setDeleting(undefined)
         void actions.run(async () => {
           await api.deleteCollection(id)
           onDeleted(id)
         })
-      }} />}
+      }}>
+      {deleting.name}
+    </ActionDialog>}
   </section>
-}
-
-function DeleteCollection({ collection, busy, close, confirm }: {
-  collection: Collection
-  busy: boolean
-  close: () => void
-  confirm: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const node = dialog.current
-    if (!node) return
-    node.showModal()
-    return () => node.close()
-  }, [])
-
-  return <dialog ref={dialog} className="confirm-dialog" aria-labelledby="delete-collection-title"
-    onCancel={(event) => { event.preventDefault(); close() }}>
-    <h2 id="delete-collection-title">Вы точно хотите удалить коллекцию?</h2>
-    <p>{collection.name}</p>
-    <div className="row">
-      <button className="danger" disabled={busy} onClick={confirm}>Да</button>
-      <button autoFocus onClick={close}>Нет</button>
-    </div>
-  </dialog>
 }

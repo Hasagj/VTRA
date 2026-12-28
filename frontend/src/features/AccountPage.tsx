@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ErrorMessage, formData, text } from '../components/Common'
+import { Eye, EyeOff } from 'lucide-react'
+import { ActionDialog, ErrorMessage, formData, text } from '../components/Common'
 import { api } from '../lib/api'
 import { setSession } from '../lib/session'
 import { useActions, useLoad } from '../lib/state'
@@ -10,7 +11,7 @@ const usernamePattern = '[a-zA-Z0-9](?!.*__)[a-zA-Z0-9_]*[a-zA-Z0-9]'
 const passwordPattern = '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)\\S+$'
 const passwordHint = 'От 8 до 72 символов, без пробелов. Нужны строчная и заглавная латинские буквы и цифра.'
 
-export function AuthPage({ initialRegistering = false, onBack }: { initialRegistering?: boolean; onBack?: () => void }) {
+export function AuthPage({ initialRegistering = false, onBack, onRegistered }: { initialRegistering?: boolean; onBack?: () => void; onRegistered: (email: string) => void }) {
   const [registering, setRegistering] = useState(initialRegistering)
   return <main className="account-page auth-page">
     <div className="auth-layout">
@@ -26,42 +27,56 @@ export function AuthPage({ initialRegistering = false, onBack }: { initialRegist
       <section className="account-card" aria-labelledby="auth-title">
         {onBack && <button type="button" className="account-back" onClick={onBack}>← На главную</button>}
         <h1 id="auth-title" className="account-title">{registering ? 'Регистрация' : 'Вход'}</h1>
-        <AuthForm key={String(registering)} registering={registering}
+        <AuthForm key={String(registering)} registering={registering} onRegistered={onRegistered}
           switchMode={() => setRegistering((value) => !value)} />
       </section>
     </div>
   </main>
 }
 
-function AuthForm({ registering, switchMode }: {
-  registering: boolean; switchMode: () => void
+function AuthForm({ registering, switchMode, onRegistered }: {
+  registering: boolean; switchMode: () => void; onRegistered: (email: string) => void
 }) {
   const actions = useActions()
+  const [passwordVisible, setPasswordVisible] = useState(false)
+  const passwordToggleLabel = passwordVisible ? 'Скрыть пароль' : 'Показать пароль'
   return <div className="account-body stack">
     <form className="stack" onSubmit={(event) => {
       const fields = formData(event)
       void actions.run(async () => {
         const displayName = text(fields, 'displayName').trim()
         if (registering && !displayName) throw new Error('Укажите отображаемое имя')
-        const tokens = registering
-          ? await api.register({
+        if (registering) {
+          await api.register({
             username: text(fields, 'username').trim(),
             displayName,
             email: text(fields, 'email').trim(),
             rawPassword: text(fields, 'password'),
           })
-          : await api.login(text(fields, 'login').trim(), text(fields, 'password'))
+          onRegistered(text(fields, 'email').trim())
+          return
+        }
+        const tokens = await api.login(text(fields, 'login').trim(), text(fields, 'password'))
         setSession(tokens)
       })
     }}>
       {registering ? <ProfileFields /> : <label>Имя пользователя или email
         <input name="login" autoComplete="username" required />
       </label>}
-      <label>Пароль<input name="password" type="password" required
-        autoComplete={registering ? 'new-password' : 'current-password'}
-        minLength={registering ? 8 : undefined} maxLength={registering ? 72 : undefined}
-        pattern={registering ? passwordPattern : undefined} aria-describedby={registering ? 'auth-password-hint' : undefined} />
-      </label>
+      <div className="password-field">
+        <label htmlFor="auth-password">Пароль</label>
+        <div className="password-input">
+          <input id="auth-password" name="password" type={passwordVisible ? 'text' : 'password'} required
+            autoComplete={registering ? 'new-password' : 'current-password'}
+            minLength={registering ? 8 : undefined} maxLength={registering ? 72 : undefined}
+            pattern={registering ? passwordPattern : undefined} aria-describedby={registering ? 'auth-password-hint' : undefined} />
+          <button className="password-toggle" type="button" aria-label={passwordToggleLabel}
+            title={passwordToggleLabel} aria-controls="auth-password"
+            onClick={() => setPasswordVisible((visible) => !visible)}>
+            {passwordVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
       {registering && <p className="muted" id="auth-password-hint">{passwordHint}</p>}
       <ErrorMessage message={actions.error} />
       <button className="primary" disabled={actions.busy}>{actions.busy ? 'Отправляем…' : registering ? 'Создать аккаунт' : 'Войти'}</button>
@@ -70,6 +85,46 @@ function AuthForm({ registering, switchMode }: {
       {registering ? 'Уже есть аккаунт? Войти' : 'Зарегистрироваться'}
     </button>
   </div>
+}
+
+export function VerifyRegistrationPage({ email, onBack, onVerified }: {
+  email: string; onBack: () => void; onVerified: (tokens: { accessToken: string; refreshToken: string }) => void
+}) {
+  const actions = useActions()
+  const [resent, setResent] = useState('')
+  return <main className="account-page auth-page verification-page">
+    <div className="auth-layout">
+      <aside className="auth-identity" aria-label="Подтверждение регистрации">
+        <div className="brand-lockup auth-brand" aria-label="VTRA"><span className="brand-mark"><img src="/vtra-icon.png" alt="" /></span><span>VTRA</span></div>
+        <h2>Почти готово<br /><em>остался один код</em></h2>
+        <p>Подтвердите адрес электронной почты, чтобы открыть своё пространство коллекционера.</p>
+        <div className="auth-art verification-art" aria-hidden="true"><span>06</span><small>VTRA / VERIFY</small></div>
+      </aside>
+      <section className="account-card" aria-labelledby="verification-title">
+        <button type="button" className="account-back" onClick={onBack}>← Вернуться к регистрации</button>
+        <h1 id="verification-title" className="account-title">Подтверждение почты</h1>
+        <div className="account-body stack">
+          <p className="verification-copy">Код отправлен на <strong>{email}</strong>. Он действует 15 минут.</p>
+          <form className="stack" onSubmit={(event) => {
+            const fields = formData(event)
+            void actions.run(async () => {
+              const tokens = await api.confirmRegistration(email, text(fields, 'code').trim())
+              onVerified(tokens)
+            })
+          }}>
+            <label>Код подтверждения<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required /></label>
+            <ErrorMessage message={actions.error} />
+            <button className="primary" disabled={actions.busy}>{actions.busy ? 'Проверяем…' : 'Подтвердить регистрацию'}</button>
+          </form>
+          {resent && <p className="muted" role="status">{resent}</p>}
+          <button type="button" disabled={actions.busy} onClick={() => {
+            setResent('')
+            void actions.run(async () => { await api.resendRegistrationCode(email); setResent('Новый код отправлен') })
+          }}>Отправить код повторно</button>
+        </div>
+      </section>
+    </div>
+  </main>
 }
 
 function ProfileFields({ profile }: { profile?: UserProfile }) {
@@ -88,6 +143,7 @@ export function ProfilePage({ signOut, onPhotosChange }: { signOut: () => void; 
   const profile = useLoad(api.profile, actions.version)
   const photos = useLoad(api.photos, actions.version)
   const [status, setStatus] = useState('')
+  const [confirmAccountDeletion, setConfirmAccountDeletion] = useState(false)
   const [uploadVersion, setUploadVersion] = useState(0)
   const user = profile.data
   const avatar = user?.profileImage
@@ -196,14 +252,19 @@ export function ProfilePage({ signOut, onPhotosChange }: { signOut: () => void; 
         <section className="account-card">
           <h3 className="account-title">Удаление аккаунта</h3>
           <div className="account-body">
-            <button className="danger" type="button" disabled={actions.busy} onClick={() => {
-              if (!window.confirm('Удалить аккаунт? Это действие нельзя отменить.')) return
-              setStatus('')
-              void actions.run(async () => { await api.deleteProfile(); signOut() })
-            }}>Удалить аккаунт</button>
+            <button className="danger" type="button" disabled={actions.busy}
+              onClick={() => setConfirmAccountDeletion(true)}>Удалить аккаунт</button>
           </div>
         </section>
       </div>}
+      {confirmAccountDeletion && <ActionDialog title="Удалить аккаунт?"
+        onDismiss={() => setConfirmAccountDeletion(false)} onConfirm={() => {
+          setConfirmAccountDeletion(false)
+          setStatus('')
+          void actions.run(async () => { await api.deleteProfile(); signOut() })
+        }}>
+        Коллекции и фотографии будут удалены вместе с аккаунтом. Это действие нельзя отменить.
+      </ActionDialog>}
     </div>
   </section>
 }

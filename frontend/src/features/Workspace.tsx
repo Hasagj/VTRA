@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { ChevronDown, Images, Plus, Square, X } from 'lucide-react'
-import { ErrorMessage, Panel } from '../components/Common'
+import { ActionDialog, ErrorMessage, Panel } from '../components/Common'
 import { api } from '../lib/api'
 import { kinds, labels, placed } from '../lib/elements'
 import { useActions, useLoad } from '../lib/state'
@@ -143,6 +143,7 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
   waterEffects: boolean
 }) {
   const [inspector, setInspector] = useState<Inspector>()
+  const [deleting, setDeleting] = useState<Element>()
   const [viewerHistory, setViewerHistory] = useState<number[]>([])
   const [gesture, setGesture] = useState<Gesture>()
   const [zoom, setZoom] = useState(100)
@@ -828,18 +829,16 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
     return false
   }
 
-  function confirmDelete(item: Element) {
-    if (!hasContents(item)) return true
-    return window.confirm(`Вы уверены что хотите удалить ${item.name}? Всё содержимое также будет удалено! `)
-  }
-
   function requestDelete(item: Element) {
-    if (!confirmDelete(item)) return
-    setInspector(undefined)
+    if (hasContents(item)) {
+      setDeleting(item)
+      return
+    }
     deleteItem(item)
   }
 
   function deleteItem(item: Element) {
+    setInspector(undefined)
     const removed = new Set<number>()
     function collect(item: Element) {
       if (removed.has(item.id)) return
@@ -884,7 +883,7 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
   }
 
   keyboardHandler.current = (event) => {
-    if (viewerItem || !shortcutsEnabled || event.defaultPrevented || event.repeat || event.isComposing) return
+    if (viewerItem || deleting || !shortcutsEnabled || event.defaultPrevented || event.repeat || event.isComposing) return
     if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable], dialog')) return
     if (actions.busy || gesture) return
     const modifier = event.ctrlKey || event.metaKey
@@ -1022,6 +1021,13 @@ export function Workspace({ collectionId, managementOpen, setManagementOpen, cle
         </div>}
       </aside>}
     </div>
+    {deleting && <ActionDialog title={`Удалить «${deleting.name}»?`} onDismiss={() => setDeleting(undefined)}
+      onConfirm={() => {
+        setDeleting(undefined)
+        deleteItem(deleting)
+      }}>
+      Всё содержимое также будет удалено.
+    </ActionDialog>}
     {viewerItem && <FullscreenViewer item={viewerItem} group={viewerGroup} shelf={viewerShelf}
       photos={elementPhotos} notes={viewerNotes} members={groupMembers} children={shelfChildren}
       open={(id) => setViewerHistory((history) => [...history, id])}
