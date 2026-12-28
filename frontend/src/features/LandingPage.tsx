@@ -9,6 +9,7 @@ export function LandingPage({ onLogin, onRegister }: { onLogin: () => void; onRe
       </a>
       <div className="landing-links">
         <a href="#capabilities">Возможности</a>
+        <a href="#elements">Элементы</a>
         <a href="#concept">Концепция</a>
       </div>
       <div className="landing-actions">
@@ -40,6 +41,23 @@ export function LandingPage({ onLogin, onRegister }: { onLogin: () => void; onRe
         <article className="capability capability-paper"><span className="capability-icon"><Images /></span><h3>Храните фотографии</h3><p>Одна библиотека для изображений предметов, групп и профиля пользователя.</p></article>
         <article className="capability capability-lilac"><span className="capability-icon"><Expand /></span><h3>Открывайте выставку</h3><p>Переходите в полноэкранный режим и рассматривайте коллекцию как презентацию.</p></article>
         <article className="capability capability-sky"><span className="capability-icon"><Link2 /></span><h3>Создавайте связи</h3><p>Связывайте заметки с предметами, чтобы сохранять важный контекст рядом.</p></article>
+      </div>
+    </section>
+
+    <section className="landing-elements" id="elements">
+      <div className="section-intro">
+        <p className="eyebrow"><span /> Элементы коллекции</p>
+        <h2>Каждый объект<br /><em>на своём месте</em></h2>
+      </div>
+      <div className="elements-grid">
+        <article className="element-info element-info-card"><span className="capability-icon"><Images /></span><h3>Карточка</h3><p>Основной элемент коллекции, представляющий отдельный экземпляр. Содержит несколько фотографий, описание и информацию об объекте.</p></article>
+        <article className="element-info element-info-group"><span className="capability-icon"><Layers3 /></span><h3>Группа</h3><p>Объединяет карточки по общему признаку. Имеет описание и может содержать одну фотографию, отражающую общий вид экземпляров или их характерную особенность.</p></article>
+        <article className="element-info element-info-shelf"><span className="capability-icon"><Move3d /></span><h3>Полка</h3><p>Объединяет карточки, группы и другие полки в более крупные тематические разделы. Имеет собственное описание и позволяет выстраивать многоуровневую структуру коллекции.</p></article>
+        <article className="element-info element-info-note"><span className="capability-icon"><NotebookPen /></span><h3>Заметка</h3><p>Связывает несколько элементов коллекции по определённому признаку или контексту. Позволяет фиксировать общую информацию, не изменяя содержимое самих элементов.</p></article>
+      </div>
+      <div className="free-layout">
+        <span className="free-layout-mark"><Move3d /></span>
+        <div><p className="eyebrow"><span /> Свободная композиция</p><h3>Перемещайте элементы так, как удобно вам</h3><p>На основном полотне и внутри полок каждый элемент можно свободно расположить, чтобы собрать собственную композицию. Выстраивайте объекты рядом, создавайте дистанцию между ними и меняйте структуру выставки одним движением.</p></div>
       </div>
     </section>
 

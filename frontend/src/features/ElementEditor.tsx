@@ -8,6 +8,13 @@ import type { Run } from '../lib/state'
 import type { Element, ElementInput, Kind, NamedElement, PhotoDetail } from '../types/api'
 import { CardPhotos, GroupContents, NoteLinks } from './Relations'
 
+const creationLabels: Record<Kind, string> = {
+  cards: 'карточки',
+  groups: 'группы',
+  shelves: 'полки',
+  notes: 'заметки',
+}
+
 export function ElementEditor({ collectionId, kind, element, shelf, elements, actions, close, onDelete, onNoteLinkChange, noteLinkedIds = [], photoLibrary = [], photoLibraryReady = false }: {
   collectionId: number
   kind: Kind
@@ -86,7 +93,7 @@ export function ElementEditor({ collectionId, kind, element, shelf, elements, ac
 
   const panelTitle = element
     ? (kind === 'notes' ? labels[kind] : element.name)
-    : `Новая ${labels[kind].toLowerCase()}`
+    : `Создание ${creationLabels[kind]}`
 
   return <Panel title={panelTitle} close={close}>
     <ErrorMessage message={details.error} />
