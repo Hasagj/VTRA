@@ -24,6 +24,11 @@ public class SecurityConfig {
     }
 
     @Bean
+    public com.fasterxml.jackson.databind.ObjectMapper legacyObjectMapper() {
+        return new com.fasterxml.jackson.databind.ObjectMapper();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
