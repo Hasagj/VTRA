@@ -1,4 +1,4 @@
-<img src="frontend/public/vtra-icon.png" alt="VTRA logo" width="160">
+<img src="https://raw.githubusercontent.com/Hasagj/VTRA/81c6c8310f7a235cc920137e7adabdfb087d7aa6/frontend/public/vtra-icon.png" alt="VTRA logo" width="160">
 
 # VTRA
 
