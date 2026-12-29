@@ -92,6 +92,7 @@ export function VerifyRegistrationPage({ email, onBack, onVerified }: {
 }) {
   const actions = useActions()
   const [resent, setResent] = useState('')
+  const [resending, setResending] = useState(false)
   return <main className="account-page auth-page verification-page">
     <div className="auth-layout">
       <aside className="auth-identity" aria-label="Подтверждение регистрации">
@@ -107,20 +108,25 @@ export function VerifyRegistrationPage({ email, onBack, onVerified }: {
           <p className="verification-copy">Код отправлен на <strong>{email}</strong>. Он действует 15 минут.</p>
           <form className="stack" onSubmit={(event) => {
             const fields = formData(event)
+            if (actions.busy) return
+            setResending(false)
+            setResent('')
             void actions.run(async () => {
               const tokens = await api.confirmRegistration(email, text(fields, 'code').trim())
               onVerified(tokens)
             })
           }}>
             <label>Код подтверждения<input name="code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required /></label>
-            <ErrorMessage message={actions.error} />
-            <button className="primary" disabled={actions.busy}>{actions.busy ? 'Проверяем…' : 'Подтвердить регистрацию'}</button>
+            {!resending && <ErrorMessage message={actions.error} />}
+            <button className="primary" disabled={actions.busy}>{actions.busy && !resending ? 'Проверяем…' : 'Подтвердить регистрацию'}</button>
           </form>
           {resent && <p className="muted" role="status">{resent}</p>}
           <button type="button" disabled={actions.busy} onClick={() => {
+            setResending(true)
             setResent('')
             void actions.run(async () => { await api.resendRegistrationCode(email); setResent('Новый код отправлен') })
-          }}>Отправить код повторно</button>
+          }}>{actions.busy && resending ? 'Отправляем…' : 'Отправить код повторно'}</button>
+          {resending && <ErrorMessage message={actions.error} />}
         </div>
       </section>
     </div>

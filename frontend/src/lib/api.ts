@@ -11,6 +11,7 @@ class ApiError extends Error {
 
 const authErrorPrefix = 'AUTH_ERROR:'
 const registrationConfirmationPath = '/auth/register/confirm'
+const registrationResendPath = '/auth/register/resend'
 
 async function send(
   path: string,
@@ -41,6 +42,10 @@ async function checkResponse(response: Response, method: string, path: string) {
     const message = typeof error?.message === 'string' ? error.message : response.statusText
     if (path === registrationConfirmationPath && response.status === 400 && message === 'Invalid verification code') {
       throw new ApiError(response.status, 'Неверный код подтверждения. Проверьте код из письма и попробуйте снова.')
+    }
+    if (path === registrationResendPath && response.status === 422
+      && message === 'Please wait 60 seconds before requesting a new code') {
+      throw new ApiError(response.status, 'Новый код можно запросить через 60 секунд после предыдущей отправки.')
     }
     if (response.status === 401) {
       const authMessage = path.startsWith('/auth/')
@@ -180,7 +185,7 @@ export const api = {
   confirmRegistration: (email: string, code: string) =>
     unauthenticated<AuthTokens>(registrationConfirmationPath, { email, code }),
   resendRegistrationCode: (email: string) =>
-    unauthenticated<void>('/auth/register/resend', { email }),
+    unauthenticated<void>(registrationResendPath, { email }),
   profile: () => request<UserProfile>(profile),
   updateProfile: (body: Partial<Registration>) => request<ProfileFields & { id: number }>(profile, 'PATCH', body),
   deleteProfile: async () => {
